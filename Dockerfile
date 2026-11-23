@@ -14,7 +14,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Install Python dependencies
 WORKDIR /build
 COPY . .
-RUN python -m pip install --no-cache-dir '.[dev]'
+RUN python -m pip install --no-cache-dir '.[dev]' && python -m pip install --no-cache-dir -r demo_app/requirements.txt
 
 # Production stage
 FROM python:3.11-slim as production
@@ -49,7 +49,8 @@ EXPOSE 8000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import httpx; httpx.get('http://localhost:8000/health', timeout=5)"
+    CMD python -c "import httpx; httpx.get('http://localhost:${PORT:-8000}/health', timeout=5)"
 
-# Default command
-CMD ["gunicorn", "sessionlock.api.main:app", "--workers", "4", "--worker-class", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8000", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-"]
+# Default command - run demo app console (has integration endpoints)
+WORKDIR /app/demo_app
+CMD python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
