@@ -1,0 +1,40 @@
+{% extends 'shell.html' %}
+{% block head %}<link rel="stylesheet" href="{{ asset_url('security-review.css') }}"><script src="{{ asset_url('inspection.js') }}" defer></script>{% endblock %}
+{% block breadcrumb %}Session inspection{% endblock %}
+{% block workspace %}
+<div class="page-heading"><div><h1>Session inspection</h1><p class="page-description">Compare your sign-in baseline with the current request. The view refreshes every few seconds.</p></div><div class="heading-actions"><span class="review-state" data-review-state>{{ inspection.risk.action|replace('_',' ')|capitalize }} · {{ inspection.risk.score }}/100</span><a class="btn-secondary" href="/dashboard">Security overview</a></div></div>
+<div class="review-grid" data-inspection-live>
+<section class="panel review-signals">
+<div class="panel-heading"><div><h2>Live session signals</h2><p class="page-description">Policy v{{ inspection.policy.version }} · <span class="mono">{{ inspection.session.id[:8] }}</span> · signed in <span data-review-age>{{ inspection.session.age_minutes }}</span> min ago</p></div><span class="review-live" data-review-live><i aria-hidden="true"></i><span data-review-updated>Waiting for first check…</span></span></div>
+<div class="review-livebar">
+<span>Risk <strong data-review-score>{{ inspection.risk.score }}</strong><small>/100</small></span>
+<span class="review-rule" data-review-rule>{{ inspection.risk.rule }}</span>
+<span class="review-cadence"><canvas data-review-spark width="120" height="26" aria-hidden="true"></canvas><b data-review-cadence>{{ inspection.cadence.per_minute }}</b> req/min</span>
+<button type="button" class="review-pause" data-review-pause aria-pressed="false">Pause</button>
+</div>
+<div class="review-table-wrap"><table class="product-table review-table" aria-label="Live signals compared with sign-in baseline"><thead><tr><th>Signal</th><th>At sign-in</th><th>Right now</th><th>Reading</th></tr></thead><tbody data-review-rows>
+{% for signal in inspection.signals %}
+<tr data-signal="{{ signal.key }}"><th scope="row"><strong>{{ signal.label }}</strong><small>{{ signal.detail }}</small></th><td data-baseline><span class="review-cell-label" aria-hidden="true">At sign-in</span><span data-signal-value>{{ signal.baseline }}</span></td><td data-observed><span class="review-cell-label" aria-hidden="true">Right now</span><span data-signal-value>{{ signal.observed }}</span></td><td><span class="signal-state signal-{{ signal.state }}" data-state>{{ signal.reading }}</span></td></tr>
+{% endfor %}
+</tbody></table></div>
+<div class="panel-footnote"><span data-review-findings>{{ inspection.risk.findings|join(' · ') or 'No elevated measured signals.' }}</span><span data-review-coverage>{{ inspection.risk.coverage.measured }}/{{ inspection.risk.coverage.total }} inputs measured</span></div>
+</section>
+<section class="panel">
+<div class="panel-heading"><div><h2>Why this score</h2><p class="page-description">The rule that fired, the changes it saw, and the evidence behind it.</p></div><span class="review-state" data-review-probability>{{ inspection.risk.probability }}% ML</span></div>
+<div class="review-decision">
+<p data-review-reason>{{ inspection.risk.reason }}</p>
+<ul class="review-changes" data-review-changes>{% for change in inspection.risk.changes %}<li>{{ change }}</li>{% else %}<li>No signal changes from the sign-in baseline.</li>{% endfor %}</ul>
+<dl class="review-meta">
+<div><dt>Policy</dt><dd>v{{ inspection.policy.version }} · challenge at {{ inspection.policy.challenge }}% · pause at {{ inspection.policy.pause }}%{% if inspection.policy.ml_step_up is not none %} · corroborated model step-up at {{ inspection.policy.ml_step_up }}%{% endif %}</dd></div>
+<div><dt>Model</dt><dd>{{ inspection.risk.model }} · trained on synthetic scenarios</dd></div>
+<div><dt>Coverage</dt><dd><span data-review-fields>{{ inspection.risk.coverage.fields|join(', ') }}</span>{% if inspection.risk.coverage.unavailable %}<br><span class="review-missing" data-review-missing>Not measured: {{ inspection.risk.coverage.unavailable|join(', ') }}</span>{% endif %}</dd></div>
+</dl>
+</div>
+</section>
+{% if demo_signals %}<section class="panel review-controls-panel"><div class="panel-heading"><div><h2>Live review controls</h2><p class="page-description">Simulated observations go through the active policy and can pause or end this demo session.</p></div></div>
+<form class="review-controls" method="post" action="/inspection/demo">
+{% for key, option in demo_signals.items() %}<button name="scenario" value="{{ key }}" type="submit"><strong>{{ option[0] }}</strong><span>{{ option[1] }}</span><span aria-hidden="true">↗</span></button>{% endfor %}
+</form></section>{% endif %}
+</div>
+{% if evidence %}<section class="panel review-last"><div class="panel-heading"><div><h2>Latest policy decision</h2><p class="page-description">{{ evidence.details.scenario or 'Observed request' }} · {{ evidence.created_at|strftime }}</p></div><span class="review-state">{{ evidence.decision|replace('_',' ')|capitalize }} · {{ evidence.risk_score }}/100</span></div><div class="panel-footnote">{{ evidence.details.reason }} · {{ evidence.details.rule }}</div></section>{% endif %}
+{% endblock %}

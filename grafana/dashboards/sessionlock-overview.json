@@ -1,0 +1,129 @@
+{
+  "dashboard": {
+    "title": "SessionLock Enterprise Overview",
+    "tags": ["sessionlock", "security"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "title": "Active Sessions",
+        "type": "stat",
+        "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "sum(sessionlock_active_sessions)",
+            "legendFormat": "Active Sessions"
+          }
+        ]
+      },
+      {
+        "title": "Risk Assessments / sec",
+        "type": "stat",
+        "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_risk_assessments_total[1m])",
+            "legendFormat": "Assessments/sec"
+          }
+        ]
+      },
+      {
+        "title": "Step-ups / min",
+        "type": "stat",
+        "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_step_ups_total[5m]) * 60",
+            "legendFormat": "Step-ups/min"
+          }
+        ]
+      },
+      {
+        "title": "Revokes / min",
+        "type": "stat",
+        "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_revokes_total[5m]) * 60",
+            "legendFormat": "Revokes/min"
+          }
+        ]
+      },
+      {
+        "title": "Request Latency (p50, p95, p99)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(sessionlock_request_latency_seconds_bucket[5m])) * 1000",
+            "legendFormat": "p50"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(sessionlock_request_latency_seconds_bucket[5m])) * 1000",
+            "legendFormat": "p95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(sessionlock_request_latency_seconds_bucket[5m])) * 1000",
+            "legendFormat": "p99"
+          }
+        ]
+      },
+      {
+        "title": "Risk Score Distribution",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_risk_score_bucket[5m])",
+            "legendFormat": "{{le}}"
+          }
+        ]
+      },
+      {
+        "title": "Component Scores",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "avg by (component) (rate(sessionlock_risk_component_score_sum[5m]) / rate(sessionlock_risk_component_score_count[5m]))",
+            "legendFormat": "{{component}}"
+          }
+        ]
+      },
+      {
+        "title": "Threat Intel Hits",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_threat_hits_total[5m])",
+            "legendFormat": "{{category}}"
+          }
+        ]
+      },
+      {
+        "title": "Biometric Anomalies",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(sessionlock_biometric_samples_total[5m])",
+            "legendFormat": "{{type}}"
+          }
+        ]
+      },
+      {
+        "title": "Model Inference Latency",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, rate(sessionlock_model_inference_latency_seconds_bucket[5m])) * 1000",
+            "legendFormat": "{{model}} p99"
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "refresh": "10s"
+  }
+}

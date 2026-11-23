@@ -1,0 +1,740 @@
+{
+  "schema": 1,
+  "risk": {
+    "candidate": {
+      "version": "4.0.0",
+      "classifier_name": "Histogram gradient boosting",
+      "training_rows": 25600,
+      "selection_rows": 4800,
+      "calibration_rows": 4800,
+      "training_source": "Synthetic development families including previously exposed stress scenarios",
+      "features": [
+        "new_network",
+        "new_device",
+        "requests_per_minute",
+        "biometric_deviation",
+        "failed_auth_attempts",
+        "unusual_hour"
+      ],
+      "models": [
+        "Histogram gradient boosting",
+        "Isolation Forest"
+      ],
+      "threshold": 0.711161,
+      "development_benign_budget": 0.05,
+      "selection": {
+        "Logistic regression": {
+          "auc": 0.9525484375,
+          "brier": 0.08688103410393962
+        },
+        "Random Forest": {
+          "auc": 0.9635949652777778,
+          "brier": 0.07544749336034656
+        },
+        "Histogram gradient boosting": {
+          "auc": 0.9645500868055555,
+          "brier": 0.07421335254688695
+        }
+      },
+      "split_seeds": {
+        "training": 41801,
+        "selection": 41802,
+        "threshold": 41803
+      },
+      "synthetic_families": {
+        "normal": [
+          0.06,
+          0.04,
+          18,
+          0.1,
+          0.2,
+          0.1,
+          0
+        ],
+        "legitimate_network_change": [
+          0.96,
+          0.09,
+          24,
+          0.14,
+          0.4,
+          0.25,
+          0
+        ],
+        "device_upgrade": [
+          0.13,
+          0.9,
+          25,
+          0.19,
+          0.4,
+          0.15,
+          0
+        ],
+        "ip_rotation": [
+          0.95,
+          0.23,
+          115,
+          0.28,
+          1.8,
+          0.38,
+          1
+        ],
+        "device_spoofing": [
+          0.48,
+          0.92,
+          69,
+          0.5,
+          1.5,
+          0.45,
+          1
+        ],
+        "behavioral_drift": [
+          0.2,
+          0.25,
+          43,
+          0.77,
+          0.8,
+          0.35,
+          1
+        ],
+        "credential_stuffing": [
+          0.7,
+          0.5,
+          155,
+          0.35,
+          5.5,
+          0.5,
+          1
+        ],
+        "session_hijack": [
+          0.94,
+          0.9,
+          110,
+          0.83,
+          3.5,
+          0.55,
+          1
+        ],
+        "busy_office_vpn": [
+          0.9,
+          0.15,
+          90,
+          0.18,
+          0.6,
+          0.3,
+          0
+        ],
+        "accessibility_or_device_change": [
+          0.24,
+          0.82,
+          53,
+          0.36,
+          0.4,
+          0.2,
+          0
+        ],
+        "same_context_automation": [
+          0.18,
+          0.15,
+          160,
+          0.52,
+          1.1,
+          0.3,
+          1
+        ],
+        "low_and_slow_takeover": [
+          0.39,
+          0.44,
+          58,
+          0.62,
+          1.2,
+          0.29,
+          1
+        ],
+        "legitimate_peak": [
+          0.25,
+          0.1,
+          145,
+          0.14,
+          0.3,
+          0.2,
+          0
+        ],
+        "legitimate_retry": [
+          0.2,
+          0.1,
+          30,
+          0.17,
+          2.2,
+          0.2,
+          0
+        ],
+        "travel_with_typing_drift": [
+          0.9,
+          0.8,
+          35,
+          0.31,
+          0.5,
+          0.5,
+          0
+        ],
+        "same_browser_takeover": [
+          0.05,
+          0.05,
+          40,
+          0.78,
+          0.7,
+          0.25,
+          1
+        ]
+      }
+    },
+    "threshold": 0.72,
+    "cohorts": {
+      "matched": {
+        "modes": {
+          "Legacy policy": {
+            "auc": 0.9928,
+            "brier": 0.0295,
+            "benign_interrupted": 0.4567,
+            "attacks_interrupted": 0.97,
+            "false_positives": 822,
+            "false_negatives": 90,
+            "benign_count": 1800,
+            "attack_count": 3000,
+            "benign_revoked": 0.0,
+            "benign_interval": [
+              0.4338,
+              0.4797
+            ],
+            "attack_interval": [
+              0.9633,
+              0.9755
+            ]
+          },
+          "Research preset": {
+            "auc": 0.989,
+            "brier": 0.0655,
+            "benign_interrupted": 0.0056,
+            "attacks_interrupted": 0.7837,
+            "false_positives": 10,
+            "false_negatives": 649,
+            "benign_count": 1800,
+            "attack_count": 3000,
+            "benign_revoked": 0.0,
+            "benign_interval": [
+              0.003,
+              0.0102
+            ],
+            "attack_interval": [
+              0.7686,
+              0.798
+            ]
+          }
+        },
+        "classifiers": {
+          "Legacy classifier at 0.5": {
+            "auc": 0.9928,
+            "brier": 0.0295,
+            "benign_interrupted": 0.0483,
+            "attacks_interrupted": 0.9697,
+            "false_positives": 87,
+            "false_negatives": 91,
+            "benign_count": 1800,
+            "attack_count": 3000
+          },
+          "Candidate at development threshold": {
+            "auc": 0.989,
+            "brier": 0.0655,
+            "benign_interrupted": 0.0056,
+            "attacks_interrupted": 0.7837,
+            "false_positives": 10,
+            "false_negatives": 649,
+            "benign_count": 1800,
+            "attack_count": 3000
+          },
+          "Logistic regression": {
+            "auc": 0.9823,
+            "brier": 0.0774,
+            "benign_interrupted": 0.0039,
+            "attacks_interrupted": 0.7383,
+            "false_positives": 7,
+            "false_negatives": 785,
+            "benign_count": 1800,
+            "attack_count": 3000
+          },
+          "Random Forest": {
+            "auc": 0.9881,
+            "brier": 0.0647,
+            "benign_interrupted": 0.0056,
+            "attacks_interrupted": 0.784,
+            "false_positives": 10,
+            "false_negatives": 648,
+            "benign_count": 1800,
+            "attack_count": 3000
+          },
+          "Histogram gradient boosting": {
+            "auc": 0.989,
+            "brier": 0.0655,
+            "benign_interrupted": 0.0056,
+            "attacks_interrupted": 0.7867,
+            "false_positives": 10,
+            "false_negatives": 640,
+            "benign_count": 1800,
+            "attack_count": 3000
+          }
+        },
+        "ablations": {
+          "Without behavior": {
+            "auc": 0.9236,
+            "brier": 0.1211,
+            "benign_interrupted": 0.0072,
+            "attacks_interrupted": 0.5913,
+            "false_positives": 13,
+            "false_negatives": 1226,
+            "benign_count": 1800,
+            "attack_count": 3000
+          },
+          "Without network and device": {
+            "auc": 0.9878,
+            "brier": 0.0682,
+            "benign_interrupted": 0.005,
+            "attacks_interrupted": 0.7757,
+            "false_positives": 9,
+            "false_negatives": 673,
+            "benign_count": 1800,
+            "attack_count": 3000
+          }
+        },
+        "breakdown": [
+          {
+            "name": "normal",
+            "rows": 600,
+            "interrupted": 0.0017
+          },
+          {
+            "name": "legitimate_network_change",
+            "rows": 600,
+            "interrupted": 0.005
+          },
+          {
+            "name": "device_upgrade",
+            "rows": 600,
+            "interrupted": 0.01
+          },
+          {
+            "name": "ip_rotation",
+            "rows": 600,
+            "interrupted": 0.4617
+          },
+          {
+            "name": "device_spoofing",
+            "rows": 600,
+            "interrupted": 0.6117
+          },
+          {
+            "name": "behavioral_drift",
+            "rows": 600,
+            "interrupted": 0.9
+          },
+          {
+            "name": "credential_stuffing",
+            "rows": 600,
+            "interrupted": 0.95
+          },
+          {
+            "name": "session_hijack",
+            "rows": 600,
+            "interrupted": 0.995
+          }
+        ]
+      },
+      "previously_exposed_shift": {
+        "modes": {
+          "Legacy policy": {
+            "auc": 0.8305,
+            "brier": 0.2681,
+            "benign_interrupted": 0.8433,
+            "attacks_interrupted": 0.8883,
+            "false_positives": 1012,
+            "false_negatives": 134,
+            "benign_count": 1200,
+            "attack_count": 1200,
+            "benign_revoked": 0.035,
+            "benign_interval": [
+              0.8217,
+              0.8628
+            ],
+            "attack_interval": [
+              0.8693,
+              0.9049
+            ]
+          },
+          "Research preset": {
+            "auc": 0.9166,
+            "brier": 0.1174,
+            "benign_interrupted": 0.1008,
+            "attacks_interrupted": 0.7717,
+            "false_positives": 121,
+            "false_negatives": 274,
+            "benign_count": 1200,
+            "attack_count": 1200,
+            "benign_revoked": 0.0017,
+            "benign_interval": [
+              0.0851,
+              0.1192
+            ],
+            "attack_interval": [
+              0.7471,
+              0.7945
+            ]
+          }
+        },
+        "classifiers": {
+          "Legacy classifier at 0.5": {
+            "auc": 0.8305,
+            "brier": 0.2681,
+            "benign_interrupted": 0.6433,
+            "attacks_interrupted": 0.9633,
+            "false_positives": 772,
+            "false_negatives": 44,
+            "benign_count": 1200,
+            "attack_count": 1200
+          },
+          "Candidate at development threshold": {
+            "auc": 0.9166,
+            "brier": 0.1174,
+            "benign_interrupted": 0.1008,
+            "attacks_interrupted": 0.7717,
+            "false_positives": 121,
+            "false_negatives": 274,
+            "benign_count": 1200,
+            "attack_count": 1200
+          },
+          "Logistic regression": {
+            "auc": 0.9255,
+            "brier": 0.1114,
+            "benign_interrupted": 0.0858,
+            "attacks_interrupted": 0.7592,
+            "false_positives": 103,
+            "false_negatives": 289,
+            "benign_count": 1200,
+            "attack_count": 1200
+          },
+          "Random Forest": {
+            "auc": 0.9163,
+            "brier": 0.1181,
+            "benign_interrupted": 0.1092,
+            "attacks_interrupted": 0.7842,
+            "false_positives": 131,
+            "false_negatives": 259,
+            "benign_count": 1200,
+            "attack_count": 1200
+          },
+          "Histogram gradient boosting": {
+            "auc": 0.9166,
+            "brier": 0.1174,
+            "benign_interrupted": 0.1025,
+            "attacks_interrupted": 0.7742,
+            "false_positives": 123,
+            "false_negatives": 271,
+            "benign_count": 1200,
+            "attack_count": 1200
+          }
+        },
+        "ablations": {
+          "Without behavior": {
+            "auc": 0.7347,
+            "brier": 0.2103,
+            "benign_interrupted": 0.0833,
+            "attacks_interrupted": 0.33,
+            "false_positives": 100,
+            "false_negatives": 804,
+            "benign_count": 1200,
+            "attack_count": 1200
+          },
+          "Without network and device": {
+            "auc": 0.9136,
+            "brier": 0.1203,
+            "benign_interrupted": 0.1033,
+            "attacks_interrupted": 0.7608,
+            "false_positives": 124,
+            "false_negatives": 287,
+            "benign_count": 1200,
+            "attack_count": 1200
+          }
+        },
+        "breakdown": [
+          {
+            "name": "busy_office_vpn",
+            "rows": 600,
+            "interrupted": 0.0767
+          },
+          {
+            "name": "accessibility_or_device_change",
+            "rows": 600,
+            "interrupted": 0.125
+          },
+          {
+            "name": "same_context_automation",
+            "rows": 600,
+            "interrupted": 0.8117
+          },
+          {
+            "name": "low_and_slow_takeover",
+            "rows": 600,
+            "interrupted": 0.7317
+          }
+        ]
+      },
+      "withheld_scenarios": {
+        "modes": {
+          "Legacy policy": {
+            "auc": 0.8682,
+            "brier": 0.2586,
+            "benign_interrupted": 0.5594,
+            "attacks_interrupted": 0.9761,
+            "false_positives": 1007,
+            "false_negatives": 43,
+            "benign_count": 1800,
+            "attack_count": 1800,
+            "benign_revoked": 0.0244,
+            "benign_interval": [
+              0.5364,
+              0.5822
+            ],
+            "attack_interval": [
+              0.968,
+              0.9822
+            ]
+          },
+          "Research preset": {
+            "auc": 0.9509,
+            "brier": 0.1002,
+            "benign_interrupted": 0.1228,
+            "attacks_interrupted": 0.8889,
+            "false_positives": 221,
+            "false_negatives": 200,
+            "benign_count": 1800,
+            "attack_count": 1800,
+            "benign_revoked": 0.0011,
+            "benign_interval": [
+              0.1084,
+              0.1387
+            ],
+            "attack_interval": [
+              0.8735,
+              0.9026
+            ]
+          }
+        },
+        "classifiers": {
+          "Legacy classifier at 0.5": {
+            "auc": 0.8682,
+            "brier": 0.2586,
+            "benign_interrupted": 0.6439,
+            "attacks_interrupted": 0.9761,
+            "false_positives": 1159,
+            "false_negatives": 43,
+            "benign_count": 1800,
+            "attack_count": 1800
+          },
+          "Candidate at development threshold": {
+            "auc": 0.9509,
+            "brier": 0.1002,
+            "benign_interrupted": 0.1228,
+            "attacks_interrupted": 0.8889,
+            "false_positives": 221,
+            "false_negatives": 200,
+            "benign_count": 1800,
+            "attack_count": 1800
+          },
+          "Logistic regression": {
+            "auc": 0.9484,
+            "brier": 0.1007,
+            "benign_interrupted": 0.1222,
+            "attacks_interrupted": 0.8844,
+            "false_positives": 220,
+            "false_negatives": 208,
+            "benign_count": 1800,
+            "attack_count": 1800
+          },
+          "Random Forest": {
+            "auc": 0.9506,
+            "brier": 0.0995,
+            "benign_interrupted": 0.1244,
+            "attacks_interrupted": 0.8978,
+            "false_positives": 224,
+            "false_negatives": 184,
+            "benign_count": 1800,
+            "attack_count": 1800
+          },
+          "Histogram gradient boosting": {
+            "auc": 0.9509,
+            "brier": 0.1002,
+            "benign_interrupted": 0.1267,
+            "attacks_interrupted": 0.8939,
+            "false_positives": 228,
+            "false_negatives": 191,
+            "benign_count": 1800,
+            "attack_count": 1800
+          }
+        },
+        "ablations": {
+          "Without behavior": {
+            "auc": 0.6562,
+            "brier": 0.255,
+            "benign_interrupted": 0.2178,
+            "attacks_interrupted": 0.4239,
+            "false_positives": 392,
+            "false_negatives": 1037,
+            "benign_count": 1800,
+            "attack_count": 1800
+          },
+          "Without network and device": {
+            "auc": 0.9418,
+            "brier": 0.1105,
+            "benign_interrupted": 0.1394,
+            "attacks_interrupted": 0.8811,
+            "false_positives": 251,
+            "false_negatives": 214,
+            "benign_count": 1800,
+            "attack_count": 1800
+          }
+        },
+        "breakdown": [
+          {
+            "name": "legitimate_remote_work",
+            "rows": 600,
+            "interrupted": 0.1417
+          },
+          {
+            "name": "legitimate_browser_update",
+            "rows": 600,
+            "interrupted": 0.01
+          },
+          {
+            "name": "legitimate_peak_retries",
+            "rows": 600,
+            "interrupted": 0.2167
+          },
+          {
+            "name": "quiet_takeover",
+            "rows": 600,
+            "interrupted": 0.835
+          },
+          {
+            "name": "automation_with_network_rotation",
+            "rows": 600,
+            "interrupted": 0.97
+          },
+          {
+            "name": "same_network_browser_theft",
+            "rows": 600,
+            "interrupted": 0.8617
+          }
+        ]
+      }
+    },
+    "inference_p50_ms": 6.291333000035593,
+    "inference_p95_ms": 6.926001749968691
+  },
+  "fixed_text": {
+    "task": "Controlled fixed-text identity verification using 31 ordered timing features",
+    "source": "https://www.cs.cmu.edu/~keystroke/",
+    "selected_method": "Scaled Manhattan",
+    "development_subjects": 20,
+    "evaluation_subjects": 31,
+    "development_auc": {
+      "Scaled Manhattan": 0.9568545625,
+      "Shrinkage Mahalanobis": 0.9377681250000002
+    },
+    "threshold": 1.0635624008768445,
+    "auc": 0.9074,
+    "eer": 0.1731,
+    "genuine_flag_rate": 0.0603,
+    "impostor_flag_rate": 0.579,
+    "genuine_flag_interval": [
+      0.0452,
+      0.0795
+    ],
+    "impostor_flag_interval": [
+      0.4513,
+      0.7024
+    ],
+    "genuine_trials": 6200,
+    "impostor_trials": 6200,
+    "deployment": "Offline research verifier. Passive browser summaries use a different representation."
+  },
+  "provenance": {
+    "python": "3.11.13",
+    "candidate_sha256": "2d7992d698fd9851f7d88c5f74fd91ab711f71cb9456f08838b28d069bfe2c12",
+    "cmu_sha256": "b11d23538b1865fa6ecf4e8b78567caa312e9c1027604bb022fcc6ad7eaa7a33",
+    "evaluation_seeds": {
+      "matched": 481901,
+      "previously_exposed_shift": 481902,
+      "withheld_scenarios": 481903
+    },
+    "withheld_definitions": {
+      "legitimate_remote_work": [
+        0.72,
+        0.25,
+        105,
+        0.25,
+        0.5,
+        0.45,
+        0
+      ],
+      "legitimate_browser_update": [
+        0.3,
+        0.98,
+        33,
+        0.22,
+        0.3,
+        0.3,
+        0
+      ],
+      "legitimate_peak_retries": [
+        0.1,
+        0.05,
+        170,
+        0.16,
+        1.4,
+        0.3,
+        0
+      ],
+      "quiet_takeover": [
+        0.3,
+        0.2,
+        28,
+        0.68,
+        1.4,
+        0.4,
+        1
+      ],
+      "automation_with_network_rotation": [
+        0.8,
+        0.3,
+        200,
+        0.61,
+        2.8,
+        0.55,
+        1
+      ],
+      "same_network_browser_theft": [
+        0.02,
+        0.75,
+        57,
+        0.72,
+        1.2,
+        0.5,
+        1
+      ]
+    },
+    "limits": [
+      "Synthetic cohort proportions do not estimate deployment prevalence.",
+      "Previous stress families are development data for model 4.0.",
+      "CMU participant split was used in the earlier reported experiment.",
+      "Fixed-text verifier consumes ordered timings unavailable to passive summary collection."
+    ]
+  }
+}

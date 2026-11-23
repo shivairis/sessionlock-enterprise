@@ -1,0 +1,13 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}<a href="/websites">Connected websites</a> / Integration key{% endblock %}
+{% block workspace %}
+<div class="page-heading"><div><h1>{{ site.name }}</h1><p class="page-description">{{ site.origin }}</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Website integration key</h2><span class="subtle-badge">Displayed once</span></div>
+  <div class="studio-form">
+    <p>Store this key in your website server’s secrets. It authorizes baseline capture, risk checks, and verified recovery for this application.</p>
+    <label>Copy integration key<input class="input-field mono" readonly value="{{ key }}" onfocus="this.select()" autocomplete="off" spellcheck="false"></label>
+    <a class="btn-primary" href="/websites/{{ site.id }}">Open website console →</a>
+  </div>
+</section>
+{% endblock %}

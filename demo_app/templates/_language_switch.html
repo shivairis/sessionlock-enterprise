@@ -1,0 +1,9 @@
+<details class="language-switch" data-language-switch>
+  <summary aria-label="Choose interface language" title="Choose interface language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></summary>
+  <div class="language-menu" aria-label="Interface language">
+    <span class="language-menu-title">Language</span>
+    {% for code, native, name in [('en','English','English'),('hi','हिन्दी','Hindi'),('es','Español','Spanish'),('fr','Français','French'),('de','Deutsch','German')] %}
+    <button type="button" data-language-code="{{ code }}" aria-label="{{ name }} · {{ native }}" lang="{{ code }}" aria-pressed="{{ 'true' if code == 'en' else 'false' }}"><span>{{ native }}<small>{{ name }}</small></span><span class="language-check" aria-hidden="true">✓</span></button>
+    {% endfor %}
+  </div>
+</details>

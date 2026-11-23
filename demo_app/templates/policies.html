@@ -1,0 +1,61 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}Policy studio{% endblock %}
+{% block workspace %}
+<link rel="stylesheet" href="{{ asset_url('policies.css') }}">
+<div class="page-heading"><div><h1>Policy studio</h1><p class="page-description">Set risk thresholds, test drift scenarios, and publish enforcement rules by scope.</p></div><a class="btn-secondary" href="/policies/sessions">Manage workspace sessions →</a></div>
+<div class="policy-scopes">
+  {% for key in ['workspace','connected'] %}<a class="{{ 'active' if scope==key }}" href="/policies?scope={{ key }}"{% if scope==key %} aria-current="page"{% endif %}><strong>{{ names[key] }}</strong><span>{{ 'Console sessions and protected workspace actions' if key=='workspace' else 'Sessions and devices reported by organization websites' }}</span></a>{% endfor %}
+</div>
+<div class="policy-layout">
+<section class="panel">
+  <div class="panel-heading"><div><h2>{{ names[scope] }}</h2><p class="page-description">{{ 'Inherited from ' ~ names[source] if scope!=source else 'Active policy' }} · v{{ current.version }}</p></div></div>
+  {% if names|length > 2 %}<form class="studio-form policy-scope-form" method="get"><label>Choose a scope<select name="scope" class="input-field">{% for key,name in names.items() %}<option value="{{ key }}" {% if key==scope %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label><button class="btn-secondary">Open</button></form>{% endif %}
+  <form class="studio-form" id="policy-editor" method="post" action="/policies">
+    <input type="hidden" name="scope" value="{{ scope }}"><input type="hidden" name="revision" value="{{ revision }}">
+    {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+    <label>Risk scoring<select class="input-field" name="scoring_mode"><option value="classic">Combined signal score · model 3.1</option>{% if research_threshold %}<option value="research"{% if proposal.score_method == 'model' %} selected{% endif %}>Research model 4.0 · probability thresholds</option>{% endif %}</select></label>
+    <p class="page-description">The research preset uses a threshold selected against a 5% benign-interruption budget on synthetic development data. Preview its effects before publishing.</p>
+    {% if research_threshold %}<button type="button" class="btn-secondary" id="research-preset" data-threshold="{{ research_threshold }}">Load research preset</button>{% endif %}
+    <div class="policy-subheading"><div><h3>Risk score thresholds</h3><p>Scores range from 0 to 100. Scores below Step-up allow access. Restrict keeps the overview available and blocks protected actions until verification.</p></div><button type="button" class="btn-secondary" id="policy-preset">Load balanced preset</button></div>
+    <div class="policy-bands" aria-label="Configured score bands">
+      {% for band,title in [('allow','Allow'),('step_up','Step-up'),('restrict','Restrict'),('pause','Pause'),('revoke','Revoke')] %}<span data-band="{{ band }}">{{ title }}</span>{% endfor %}
+    </div>
+    <p class="page-description" id="policy-order" role="status"></p>
+    <div class="policy-thresholds">{% for field,key,label in [('challenge','challenge','Step-up'),('restrict','restrict','Restrict'),('pause','revoke','Pause'),('revoke','score_revoke','Revoke')] %}<label>{{ label }} score<input class="input-field" type="number" min="5" max="100" name="{{ field }}" value="{{ (proposal[key]*100)|round|int }}" data-preset="{{ (preset[key]*100)|round|int }}" required><input class="policy-slider" type="range" min="5" max="100" data-score-for="{{ field }}" aria-label="{{ label }} score slider"></label>{% endfor %}</div>
+    <div class="policy-subheading"><div><h3>Signal rules</h3><p>The first matching rule takes priority. Select “Use score thresholds” to let the score decide.</p></div></div>
+    <div class="policy-rules">{% for key,label in rules.items() %}<label><span>{{ label }}</span><select class="input-field" name="{{ key }}" data-preset="{{ defaults[key] }}">{% for action,title in actions.items() %}<option value="{{ action }}"{% if proposal.rules[key]==action %} selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>{% endfor %}</div>
+    <div class="policy-subheading"><div><h3>Model-assisted step-up</h3><p>Require verification when model risk and observed drift agree. Explicit signal rules take priority.</p></div></div>
+    <div class="policy-ml-controls">
+      <label>Model mode<select class="input-field" name="ml_mode"><option value="observe">Observe</option><option value="step_up"{% if proposal.ml_step_up is defined %} selected{% endif %}>Require step-up on corroborated risk</option></select></label>
+      <label>Minimum model score<input class="input-field" type="number" min="80" max="99" name="ml_threshold" value="{{ (100 * proposal.ml_step_up)|round|int if proposal.ml_step_up is defined else 85 }}" required></label>
+    </div>
+    <div class="policy-actions"><button class="btn-secondary" name="operation" value="preview">Preview changes</button><button class="btn-primary" name="operation" value="publish">Publish policy</button></div>
+  </form>
+</section>
+<div class="policy-side">
+<section class="panel"><div class="panel-heading"><h2>Currently enforced</h2></div><div class="studio-form">
+  <dl class="policy-summary"><div><dt>Step-up</dt><dd>{{ (current.challenge*100)|round|int }}</dd></div><div><dt>Restrict</dt><dd>{{ (current.restrict*100)|round|int if current.restrict is defined else "Off" }}</dd></div><div><dt>Pause</dt><dd>{{ (current.revoke*100)|round|int }}{% if not current.score_revoke %} <small>with two signals</small>{% endif %}</dd></div><div><dt>Revoke</dt><dd>{{ (current.score_revoke*100)|round|int if current.score_revoke else 'Signal rule' }}</dd></div></dl>
+  <form method="post" action="/policies/inherit"><input type="hidden" name="scope" value="{{ scope }}"><input type="hidden" name="revision" value="{{ revision }}"><button class="btn-secondary">{{ 'Restore original policy' if scope=='workspace' else 'Use inherited policy' }}</button></form>
+</div></section>
+<section class="panel"><div class="panel-heading"><h2>Version history</h2></div><div class="event-feed">
+  {% for change in history %}<div class="feed-item"><div><strong>Change {{ change.details.revision }}</strong><span>{{ change.details.reason }} · {{ change.created_at|strftime }}</span></div><form method="post" action="/policies/rollback"><input type="hidden" name="scope" value="{{ scope }}"><input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="change_id" value="{{ change.id }}"><button class="table-action" type="submit">Restore preceding policy</button></form></div>
+  {% else %}<p class="empty-state">Published changes will appear here.</p>{% endfor %}
+</div></section>
+</div>
+</div>
+{% if preview %}
+<section class="panel policy-preview"><div class="panel-heading"><div><h2>Scenario preview</h2><p class="page-description">Compare the current and proposed decisions on synthetic session traffic.</p></div></div>
+<div class="table-scroll"><table class="product-table"><thead><tr><th>Scenario</th><th>Score</th><th>Current decision</th><th>Proposed decision</th></tr></thead><tbody>
+{% for current_run, draft_run in preview %}<tr><td>{{ draft_run.name }}</td><td>{{ '%.1f'|format(draft_run.score*100) }}</td><td>{{ actions.get(current_run.action, 'Allow') }}</td><td><strong>{{ actions.get(draft_run.action, 'Allow') }}</strong><small class="device-text">{{ draft_run.rule|replace('_',' ') }}</small></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endif %}
+{% if impact %}
+<section class="panel policy-preview" aria-labelledby="impact-heading">
+  <div class="panel-heading"><div><h2 id="impact-heading">Policy impact preview</h2><p class="page-description">{{ impact.benign }} benign and {{ impact.attack }} attack scenarios from the shifted synthetic benchmark. Publishing is a separate action.</p></div></div>
+  <div class="table-scroll"><table class="product-table"><thead><tr><th scope="col">Policy</th><th scope="col">Benign interrupted</th><th scope="col">Attacks interrupted</th><th scope="col">Benign revoked</th></tr></thead>
+    <tbody>{% for mode in impact.modes %}<tr><th scope="row">{{ mode.label }}</th>{% for key in ['benign_intervention_rate','attack_intervention_rate','benign_revoke_rate'] %}<td>{{ '%.1f'|format(mode[key]*100) }}%</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<script src="{{ asset_url('policies.js') }}" defer></script>
+{% endblock %}

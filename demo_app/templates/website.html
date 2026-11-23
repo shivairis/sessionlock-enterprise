@@ -1,0 +1,105 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}<a href="/websites">Connected websites</a> / {{ site.name }}{% endblock %}
+{% block workspace %}
+<link rel="stylesheet" href="{{ asset_url('websites.css') }}">
+<div class="page-heading"><div><h1>{{ site.name }}</h1><p class="page-description">{{ 'Isolated practice application · Synthetic network profiles' if site.sandbox else site.origin }}</p></div>{% if user.role == Role.ADMIN %}<a class="btn-secondary" href="/policies?scope={{ site.id }}">Edit website policy · v{{ policy.version }}</a>{% endif %}<div class="website-live"><i></i><span id="website-health" role="status">Connecting</span></div></div>
+<div id="website-console" data-api="/api/websites/{{ site.id }}" data-page="/websites/{{ site.id }}"{% if selected %} data-selected="{{ selected }}"{% endif %}>
+{% if site.sandbox and user.role == Role.ADMIN %}
+<section class="panel website-controls">
+  <div class="panel-heading"><div><h2>Practice website</h2><p class="page-description">Capture a baseline, then change the signals and send a protected request.</p></div><span class="subtle-badge">Synthetic traffic</span></div>
+  <form id="website-practice" class="studio-form">
+    <div class="website-inputs">
+      <label>Network profile<select class="input-field" name="profile">{% for key, row in profiles.items() %}<option value="{{ key }}">{{ row[3] }} · {{ row[1] }}</option>{% endfor %}</select></label>
+      <label>Device<select class="input-field" name="device"><option value="same">Original device</option><option value="new">Second device</option></select></label>
+      <label>Browser user agent<select class="input-field" name="user_agent"><option value="same">Original browser</option><option value="new">Alternate browser</option></select></label>
+      <label>Typing dwell (ms)<input class="input-field" type="number" name="typing_ms" min="1" max="5000" value="105" required></label>
+      <label>Requests per minute<input class="input-field" type="number" name="requests_per_minute" min="0" max="10000" value="15" required></label>
+      <label>Failed sign-ins<input class="input-field" type="number" name="failed_auth_attempts" min="0" max="1000" value="0" required></label>
+    </div>
+    <div class="website-actions"><button class="btn-secondary" type="submit" value="capture">Capture new baseline</button><button class="btn-primary" type="submit" value="check" disabled>Send protected request →</button><label class="website-checkbox"><input type="checkbox" name="live" disabled> Send on signal change</label></div>
+    <p id="website-feedback" role="status">Start a fresh session to run the signal controls.</p>
+  </form>
+</section>
+{% elif site.sandbox %}
+<section class="panel website-controls website-readonly">
+  <div class="panel-heading"><div><h2>Practice website · read-only</h2><p class="page-description">Synthetic traffic in an isolated application. The administrator drives the practice scenarios.</p></div><span class="subtle-badge">Read-only</span></div>
+  <p class="website-enforcement-note" style="margin-top:0">Your role can inspect the live baseline, drift, decisions and evidence below. Capturing baselines, sending practice traffic and changing enforcement are reserved for workspace administrators.</p>
+</section>
+{% endif %}
+{% if not site.sandbox %}
+<div class="website-integration" aria-label="Integration status">
+  <div class="website-integration-id">
+    <span class="website-integration-mark" aria-hidden="true">SL</span>
+    <div><small>CONNECTED APPLICATION</small><strong>{{ site.name }}</strong><span>{{ site.origin }}</span></div>
+  </div>
+  <div class="website-integration-cell"><small>SITE ID</small><code>{{ site.id }}</code></div>
+  <div class="website-integration-cell"><small>INTEGRATION KEY</small><code>{{ site.key_hint or 'not recorded' }}</code><span>{{ 'Active · server-to-server' if site.key_digest else 'Disabled' }}</span></div>
+  <div class="website-integration-cell"><small>TRANSPORT</small><span>Bearer key · opaque session reference</span><span>baseline · check · recover</span></div>
+  {% if user.role == Role.ADMIN %}<form class="website-integration-action" method="post" action="/websites/{{ site.id }}/key">
+    <button class="btn-secondary website-danger" name="operation" value="disable" {% if not site.key_digest %}hidden{% endif %}>Disconnect</button>
+    <button class="btn-secondary" name="operation" value="rotate" {% if site.key_digest %}hidden{% endif %}>Connect</button>
+  </form>{% endif %}
+</div>
+<details class="panel website-setup website-guide">
+  <summary><strong>Integration guide</strong><span class="subtle-badge">server-to-server</span></summary>
+  <div class="studio-form">
+    <p>Call SessionLock from your server over a trusted connection. Build the signal payload from the accepted client IP, a stable device identifier, and any available request or behavior metrics.</p>
+    <div class="website-endpoints"><code>POST /api/integrations/v1/baseline</code><span>After authenticated sign-in</span><code>POST /api/integrations/v1/check</code><span>Before protected content or actions</span><code>POST /api/integrations/v1/recover</code><span>After verified step-up, with a fresh session reference</span></div>
+    <pre><code>Authorization: Bearer &lt;website integration key&gt;
+X-Session-Reference: &lt;opaque server-generated session ID&gt;
+Content-Type: application/json
+
+{"ip":"198.51.100.27","device":"stable-device-reference"}</code></pre>
+    <p>Continue when the check returns HTTP 200. Route 403 to verification, 423 with state paused to session recovery, and 401 to sign-in when the response includes a session state. A 423 response with state held requires an administrator to release the hold first. Fail closed if the engine is unavailable or returns another response.</p>
+    <a class="btn-secondary" href="/docs#/Website%20integrations">Open API reference ↗</a>
+  </div>
+</details>
+{% endif %}
+<div class="website-live-strip" id="website-live-strip" aria-label="Live baseline summary">
+  <div><small>LIVE BASELINE</small><strong id="website-live-baseline">—</strong><span id="website-live-baseline-meta">waiting for a session</span></div>
+  <div><small>DRIFT</small><strong id="website-live-drift">—</strong><span id="website-live-drift-meta">signals compared with baseline</span></div>
+  <div><small>ENFORCEMENT</small><strong id="website-live-enforcement">—</strong><span>workspace administrator only</span></div>
+  <div><small>RECENT CHECKS</small><strong id="website-live-checks">—</strong><span id="website-live-checks-meta">—</span></div>
+</div>
+{% if user.role == Role.ADMIN and not site.sandbox %}
+<section class="panel website-bench">
+  <div class="panel-heading"><div><h2>Policy test bench</h2><p class="page-description">Send a protected request for the selected session with an override. The policy decides whether to allow, step up, restrict, pause or revoke.</p></div><span class="subtle-badge">Admin only</span></div>
+  <form id="website-drift" class="website-bench-form">
+    <label>Network<select class="input-field" name="profile"><option value="same">Same network</option>{% for key, row in profiles.items() %}<option value="{{ key }}">{{ row[3] }} · {{ row[1] }}</option>{% endfor %}</select></label>
+    <label class="website-checkbox"><input type="checkbox" name="new_device"> New device</label>
+    <label class="website-checkbox"><input type="checkbox" name="new_user_agent"> New browser</label>
+    <label>Typing dwell (ms)<input class="input-field" type="number" name="typing_ms" min="1" max="5000" placeholder="baseline"></label>
+    <label>Requests / min<input class="input-field" type="number" name="requests_per_minute" min="0" max="10000" placeholder="baseline"></label>
+    <label>Failed sign-ins<input class="input-field" type="number" name="failed_auth_attempts" min="0" max="1000" placeholder="baseline"></label>
+    <button class="btn-primary">Send protected request →</button>
+  </form>
+  <p id="website-drift-result" class="website-bench-result" role="status">Select a session, then choose the drift to test.</p>
+</section>
+{% endif %}
+<div class="website-layout">
+<section class="panel website-stream">
+  <div class="panel-heading"><div><h2>Session stream</h2><p class="page-description">Latest 50 matching sessions</p></div><label><span class="website-sr">Filter by state</span><select class="input-field" id="website-filter"><option value="">All states</option><option value="active">Active</option><option value="challenged">Step-up</option><option value="restricted">Restricted</option><option value="paused">Paused</option><option value="held">Admin hold</option><option value="revoked">Revoked</option><option value="expired">Expired</option></select></label></div>
+  <div class="event-feed" id="website-sessions"><p class="empty-state">Loading sessions…</p></div>
+</section>
+<div class="website-inspector">
+<section class="panel">
+  <div class="panel-heading"><div><h2>Session inspection</h2><p id="website-session-id" class="page-description"></p></div><span id="website-state" class="subtle-badge" hidden></span></div>
+  <div class="empty-state" id="website-inspection-empty">Select a session to inspect its baseline and decisions.</div>
+  <div id="website-inspection" hidden>
+    <div class="website-decision"><div><small>LAST POLICY RULE</small><strong id="website-rule"></strong><p id="website-reason"></p></div><div class="website-score"><small>POLICY SCORE</small><strong id="website-policy-score"></strong><small>MODEL PROBABILITY</small><strong id="website-score"></strong><meter id="website-meter" min="0" max="1" aria-label="Model risk score" hidden></meter></div></div>
+    <div class="website-graph">
+      <div class="website-graph-head"><small>SESSION RISK TIMELINE</small><span id="website-graph-note">recent checks</span></div>
+      <canvas id="website-graph" aria-label="Policy risk score over the most recent session events"></canvas>
+      <div class="website-graph-axis"><span>oldest</span><span>now</span></div>
+    </div>
+    <div class="table-scroll"><table class="product-table"><thead><tr><th>Signal</th><th>Baseline</th><th>Observed</th></tr></thead><tbody id="website-signals"></tbody></table></div>
+    <div class="studio-form website-actions"><a class="btn-secondary" id="website-export">Export evidence ↓</a>{% if user.role == Role.ADMIN %}<button class="btn-secondary" data-website-action="allow" type="button" hidden>Allow session</button><button class="btn-secondary" data-website-action="restrict" type="button" hidden>Restrict session</button><button class="btn-secondary" data-website-action="pause" type="button">Pause session</button><button class="btn-secondary" data-website-action="release" type="button" hidden>Allow verified recovery</button><button class="btn-secondary website-danger" data-website-action="revoke" type="button">Revoke session</button>{% endif %}</div>
+    <p class="website-enforcement-note">{% if user.role == Role.ADMIN %}You are a workspace administrator: enforcement actions above are recorded in the audit trail.{% else %}Enforcement is decided by workspace administrators. This view is read-only for your role.{% endif %}</p>
+  </div>
+</section>
+<section class="panel" id="website-evidence" hidden><div class="panel-heading"><div><h2>Evidence timeline</h2><p class="page-description">Most recent 20 events</p></div></div><div class="event-feed" id="website-events"></div></section>
+</div>
+</div>
+</div>
+<script src="{{ asset_url('websites.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'shell.html' %}
+{% block head %}<link rel="stylesheet" href="{{ asset_url('overview.css') }}">{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block workspace %}
+<div id="security-overview" data-overview>
+  <header class="overview-command" data-reveal>
+    <div class="overview-command-copy">
+      <a class="overview-workspace" href="/workspace">{{ user.tenant.name }} <span aria-hidden="true">↗</span></a>
+      <h1 class="continuum-heading"><span>Trust,</span><em>in motion.</em></h1>
+      <p>{{ 'Live security overview for your workspace and connected websites.' if elevated_access else 'Live security overview for your session.' }}</p>
+      <div class="overview-command-actions">
+        {% if elevated_access and session_state=='active' %}<a class="overview-action" href="/inspection">Inspect this session <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if user.role==Role.ADMIN and session_state=='active' %}<a class="overview-text-action" href="/policies">Edit policy</a>{% endif %}
+        {% if user.role in [Role.ADMIN,Role.ANALYST,Role.OPERATOR,Role.AUDITOR] and session_state == 'active' %}<a class="console-ai-link" href="/assistant"><span aria-hidden="true">✷</span> Ask SessionLock AI</a>{% endif %}
+      </div>
+      <p class="overview-now" data-overview-now aria-hidden="true"><i></i><span>Reading the room…</span></p>
+      <div class="overview-signal-strip" aria-hidden="true">
+        <span><i></i>Device</span><span><i></i>Network</span><span><i></i>Cadence</span><span><i></i>Policy</span>
+      </div>
+    </div>
+    <div class="overview-hero-visual">
+      <span class="signal-map-caption" aria-hidden="true"><b>THE SESSION CONTINUUM</b><span>Baseline · Observe · Evaluate</span></span><span class="continuum-annotation" aria-hidden="true">SIGNAL CHOREOGRAPHY / ILLUSTRATIVE</span>
+      <div class="overview-orbit" aria-hidden="true">
+        <b class="pulse-sweep"></b>
+        <i></i><i></i><i></i>
+        <span data-session-symbol>{{ "!" if session_state == "restricted" else "✓" }}</span>
+      </div>
+      <div class="overview-current" data-session-state="{{ session_state }}"><i></i><span data-overview-state>{{ 'Restricted session' if session_state == 'restricted' else 'Session active' }}</span></div>
+    </div>
+  </header>
+  <div class="overview-restricted" id="overview-restricted" data-reveal {% if session_state != 'restricted' %}hidden{% endif %}>
+    <strong>Protected actions are restricted.</strong><a href="/session/verify">Verify to restore access →</a>
+  </div>
+  <div class="overview-metrics" data-reveal>
+    {% for label,key,note,icon in [('Active sessions','active','Workspace','↗'),
+                                   ('Elevated risk','elevated','Score of 30 or higher','!'),
+                                   ('Policy interventions','restricted','Past 24 hours','≋')] %}
+      <article class="overview-metric" data-tone="{{ key }}">
+        <div class="overview-metric-heading"><div class="metric-label">{{ label }}</div><span aria-hidden="true">{{ icon }}</span></div>
+        <div class="metric-value" data-metric="{{ key }}" data-count="{{ overview.metrics[key] }}">{{ overview.metrics[key] }}</div><p>{{ note }}</p>
+      </article>
+    {% endfor %}
+    {% if elevated_access %}
+      <article class="overview-metric" data-tone="connected">
+        <div class="overview-metric-heading"><div class="metric-label">Website sessions</div><span aria-hidden="true">◎</span></div>
+        <div class="metric-value" data-metric="connected_active" data-count="{{ overview.metrics.connected_active }}">{{ overview.metrics.connected_active }}</div><p><a href="/websites">Connected websites</a> · <span data-metric="connected_sites">{{ overview.metrics.connected_sites }}</span></p>
+      </article>
+    {% endif %}
+  </div>
+
+  <div class="overview-live-grid" data-reveal>
+    <section class="panel overview-trend" aria-label="Live activity charts">
+      <div class="overview-chart-menu">
+        <div class="overview-switch" role="group" aria-label="Activity chart" hidden>
+          <button type="button" aria-pressed="true" data-chart-mode="policy" aria-controls="overview-mode-policy">Policy</button>
+          <button type="button" aria-pressed="false" data-chart-mode="auth" aria-controls="overview-mode-auth">Sign-ins</button>
+        </div>
+      </div>
+      <div id="overview-mode-policy" data-chart-view="policy">
+      <div class="overview-chart-heading"><div><h2 id="policy-history-title">Policy activity</h2><p class="page-description">Last two hours · 15-minute intervals{% if elevated_access %} · Includes practice checks{% endif %}</p></div></div>
+      <div class="overview-chart-body">
+        <div class="overview-chart-summary">
+          <div><strong id="overview-policy-total">—</strong><span>policy events</span></div>
+          <div class="overview-legend"><span><i></i>Allowed</span><span><i></i>Interventions</span></div>
+        </div>
+        <ol class="overview-chart" id="overview-policy-chart" aria-label="Policy event counts by time interval"></ol>
+        <p id="overview-policy-empty" class="overview-chart-note" hidden>No policy events in this period.</p>
+      </div>
+      </div>
+      <div id="overview-mode-auth" data-chart-view="auth">
+      <div class="overview-chart-heading"><div><h2 id="sign-in-activity-title">Sign-in activity</h2><p class="page-description">Successful workspace sign-ins · last two hours</p></div></div>
+      <div class="overview-chart-body">
+        <div class="overview-chart-summary">
+          <div><strong id="overview-auth-total">—</strong><span>sign-ins</span></div>
+          <div class="overview-legend"><span><i></i>Password</span><span><i></i>Passkey</span></div>
+        </div>
+        <ol class="overview-chart overview-chart-compact" id="overview-auth-chart" aria-label="Successful sign-ins by method and time"></ol>
+        <p class="overview-chart-note" id="overview-auth-empty" hidden>No workspace sign-ins in this period.</p>
+      </div>
+      </div>
+    </section>
+    <section class="panel overview-decisions" aria-labelledby="enforcement-outcomes-title">
+      <div class="panel-heading"><div><h2 id="enforcement-outcomes-title">Enforcement outcomes</h2><p class="page-description">Policy events · past 24 hours</p></div></div>
+      <div class="overview-donut" id="overview-donut" aria-hidden="true"><div><strong>{{ overview.outcomes.values()|sum }}</strong><span>decisions</span></div></div>
+      <dl id="overview-outcomes" class="overview-outcomes">
+      {% for key,label in [('allow','Allowed'),('step_up','Step-up required'),('restrict','Restricted'),('pause','Paused'),('revoke','Revoked'),('other','Other restrictions')] %}
+        <div class="overview-outcome" data-outcome="{{ key }}"><dt>{{ label }}</dt><dd><span>{{ overview.outcomes[key] }}</span><meter min="0" max="{{ [overview.outcomes.values()|sum, 1]|max }}" value="{{ overview.outcomes[key] }}" aria-label="{{ label }}"></meter></dd></div>
+      {% endfor %}
+      </dl>
+    </section>
+  </div>
+
+  <div class="overview-live-grid overview-detail-grid" data-reveal>
+    <section class="panel overview-events" aria-labelledby="live-events-title">
+      <div class="panel-heading"><div><h2 id="live-events-title">Recent activity</h2><p class="page-description">Latest audit events</p></div>{% if user.role in [Role.ADMIN,Role.AUDITOR] %}<a href="/audit" class="table-action">Audit trail ↗</a>{% endif %}</div>
+      <div class="overview-feed-controls" hidden>
+        <div class="overview-switch" role="group" aria-label="Filter recent activity">
+          <button type="button" aria-pressed="true" data-event-filter="all">All events</button>
+          <button type="button" aria-pressed="false" data-event-filter="interventions">Interventions</button>
+        </div>
+      </div>
+      <div id="overview-events" class="overview-feed">
+      {% for event in overview.events %}
+        <div class="overview-event-row">
+          <div>{% if event.url %}<a href="{{ event.url }}">{% endif %}<strong>{{ event.action|replace('_',' ')|capitalize }}</strong>{% if event.url %}</a>{% endif %}<small>{{ event.source }}</small></div>
+          <time datetime="{{ event.time }}">{{ event.time[11:16] }} UTC</time>
+        </div>
+      {% else %}<p class="empty-state">No audit events have been recorded.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="panel sessions-panel">
+    <div class="panel-heading">
+      <div><h2>Workspace sessions</h2><p class="page-description">{{ sessions|length }} {{ 'matching' if search_query else 'active' }} sessions shown</p></div>
+      <form class="session-search" method="get"><input name="q" placeholder="Search identity, IP or device" value="{{ search_query }}" aria-label="Search sessions"><button type="submit">Search</button></form>
+    </div>
+    <div class="table-scroll">
+      <table class="product-table">
+        <thead><tr><th>Identity</th><th>Network</th><th>Risk</th><th>Last activity</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for session in sessions %}
+          <tr>
+            <td><div class="identity-cell"><span class="identity-avatar">{{ session.user.full_name[:1] }}</span><div><a href="/sessions/{{ session.id }}"><strong>{{ session.user.full_name }}</strong></a><small>{{ session.id[:8] }}</small></div></div></td>
+            <td class="mono">{{ session.ip_address }}</td>
+            <td><span class="risk-tag {{ 'high' if session.risk_score >= 60 else 'medium' if session.risk_score >= 30 else 'low' }}">{{ session.risk_score }}%</span></td>
+            <td>{{ session.last_activity|strftime('%b %d, %H:%M') }}</td>
+            <td>{% if session.user_id == user.id or user.role in [Role.ADMIN, Role.OPERATOR] %}<form method="post" action="/sessions/{{ session.id }}/revoke" onsubmit="return confirm('Revoke this session and require a new sign-in?')"><button class="table-action" type="submit">Revoke</button></form>{% else %}<a class="table-action" href="/sessions/{{ session.id }}">Inspect</a>{% endif %}</td>
+          </tr>
+        {% else %}<tr><td colspan="5" class="empty-state">No sessions match your search.{% if search_query %} <a href="/dashboard">Clear filters</a>{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-footnote"><span>{{ sessions|length }} {{ 'matching' if search_query else 'active' }} sessions in scope</span><a class="overview-text-action" href="/audit">Open audit trail →</a></div>
+    </section>
+  </div>
+  <script type="application/json" id="overview-initial">{{ overview|tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset_url('overview.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}Connected websites{% endblock %}
+{% block workspace %}
+<link rel="stylesheet" href="{{ asset_url('websites.css') }}">
+<div class="page-heading"><div><h1>Connected websites</h1><p class="page-description">Apply SessionLock policy to sessions across your organization’s applications.</p></div></div>
+<div class="website-flow" aria-label="Integration flow">
+  <div><small>APPLICATION</small><strong>Website sign-in</strong><span>Your server captures a trusted session baseline.</span></div>
+  <div><small>SESSIONLOCK ENGINE</small><strong>Risk and enforcement</strong><span>Compare each protected request against the baseline.</span></div>
+  <div><small>YOUR WORKSPACE</small><strong>Session monitoring</strong><span>Inspect live decisions and export audit evidence.</span></div>
+</div>
+<div class="website-layout website-directory">
+  <section class="panel"><div class="panel-heading"><div><h2>Registered applications</h2><p class="page-description">Live baseline, drift and enforcement for each connection.</p></div><span class="subtle-badge">Updates every 5s</span></div>
+    <div class="website-cards" id="website-cards">
+    {% for site in sites %}
+    <a class="website-card" href="/websites/{{ site.id }}" data-site-card data-site="{{ site.id }}">
+      <div class="website-card-head">
+        <div class="website-card-id">
+          <span class="website-card-mark" aria-hidden="true">{{ site.name[:1] }}</span>
+          <div><strong>{{ site.name }}</strong><span>{{ site.origin }}</span></div>
+        </div>
+        <span class="subtle-badge" data-site-badge>{{ 'Practice' if site.sandbox else 'Key issued' if site.key_digest else 'Disabled' }}</span>
+      </div>
+      <div class="website-card-grid">
+        <div><small>SESSIONS</small><strong data-site-sessions>—</strong><span data-site-counts>loading</span></div>
+        <div><small>DRIFT</small><strong data-site-drift>—</strong><span>signals changed</span></div>
+        <div><small>LATEST DECISION</small><strong data-site-state>—</strong><span data-site-rule>—</span></div>
+        <div><small>RISK</small><strong data-site-score>—</strong><span>/ 100</span></div>
+      </div>
+      <div class="website-mini-wrap"><canvas class="website-mini" data-site-graph aria-hidden="true"></canvas><span class="website-mini-axis" aria-hidden="true">baseline → now</span></div>
+      <div class="website-card-foot"><span data-site-reason>Waiting for a protected request.</span><span class="website-card-admin">{{ 'Admin controls' if user.role == Role.ADMIN else 'Read-only' }}</span></div>
+    </a>
+    {% else %}<p class="empty-state">Your workspace has no registered websites yet.</p>{% endfor %}
+    </div>
+  </section>
+  {% if user.role == Role.ADMIN %}
+  <section class="panel"><div class="panel-heading"><h2>Register a website</h2></div>
+    <form class="studio-form" method="post"><label>Application name<input class="input-field" name="name" placeholder="Employee portal" maxlength="100" required></label><label>Website origin<input class="input-field" type="url" name="origin" placeholder="https://portal.example.com" maxlength="255" required></label><button class="btn-primary">Register and issue key</button></form>
+    {% if not sites|selectattr('sandbox')|list %}<form class="studio-form website-practice-create" method="post" action="/websites/practice"><button class="btn-secondary">Create practice portal</button></form>{% endif %}
+    <p class="website-enforcement-note">Only workspace administrators can register applications, manage integration keys and change enforcement state. Every action is written to the audit trail.</p>
+  </section>
+  {% else %}
+  <section class="panel"><div class="panel-heading"><h2>Administrator authority</h2></div><p class="website-enforcement-note" style="margin-top:0">You can inspect live sessions and export evidence. Pausing, releasing and revoking a session, registering applications and rotating keys are reserved for workspace administrators.</p></section>
+  {% endif %}
+</div>
+<script src="{{ asset_url('websites-overview.js') }}" defer></script>
+{% endblock %}

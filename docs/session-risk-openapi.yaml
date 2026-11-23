@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: Session Risk API
+  version: 1.0.0
+  description: |
+    Vendor-neutral server-to-server contract for continuous session risk decisions.
+    Clients send context; the engine returns a decision state. Clients must not
+    interpret scores or expose internal rules to end users.
+servers:
+  - url: https://console.example.com
+security:
+  - bearerAuth: []
+    sessionRef: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: slw_<tenant-scoped-key>
+    sessionRef:
+      type: apiKey
+      in: header
+      name: X-Session-Reference
+  schemas:
+    Context:
+      type: object
+      additionalProperties: false
+      required: [ip, device]
+      properties:
+        ip: { type: string }
+        device: { type: string, minLength: 1, maxLength: 256 }
+        user_agent: { type: string, maxLength: 1024 }
+        typing_ms: { type: number, minimum: 0 }
+        requests_per_minute: { type: number, minimum: 0 }
+        failed_auth_attempts: { type: integer, minimum: 0 }
+        ttl_seconds: { type: integer, minimum: 60, maximum: 604800 }
+    RecoverRequest:
+      allOf:
+        - $ref: '#/components/schemas/Context'
+        - type: object
+          required: [replacement]
+          properties:
+            replacement:
+              type: string
+              pattern: '^[A-Za-z0-9._~-]{16,128}$'
+    Decision:
+      type: object
+      additionalProperties: true
+      properties:
+        state: { type: string, enum: [active, challenged, restricted, paused, revoked, unknown] }
+        action: { type: string }
+        rule: { type: string }
+        reason: { type: string }
+        restriction_retained: { type: boolean }
+    Error:
+      type: object
+      additionalProperties: true
+      properties:
+        error: { type: string }
+        detail: { type: string }
+paths:
+  /api/integrations/v1/baseline:
+    post:
+      summary: Register trusted session baseline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Context' }
+      responses:
+        '201': { description: Baseline captured }
+        '401': { description: Missing/invalid/disabled key, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: Browser-origin request rejected }
+        '409': { description: Baseline already exists for reference }
+        '422': { description: Validation failure }
+  /api/integrations/v1/check:
+    post:
+      summary: Evaluate current context against baseline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Context' }
+      responses:
+        '200': { description: Active, content: { application/json: { schema: { type: object, properties: { decision: { $ref: '#/components/schemas/Decision' } } } } } }
+        '401': { description: Revoked/invalid/unknown, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: Challenged or restricted; restriction may be retained }
+        '423': { description: Paused/held }
+        '404': { description: Unknown reference }
+  /api/integrations/v1/recover:
+    post:
+      summary: Rotate session reference after successful step-up
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecoverRequest' }
+      responses:
+        '201': { description: Replacement baseline created; old reference retired }
+        '401': { description: Old reference not recoverable }
+        '409': { description: Recovery replay / already recovered }

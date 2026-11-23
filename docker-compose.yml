@@ -1,0 +1,154 @@
+version: "3.8"
+
+services:
+  # Main API service
+  sessionlock-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - SESSIONLOCK_API_KEY=${SESSIONLOCK_API_KEY:?Set a private risk API key}
+      - SESSIONLOCK_ENV=production
+      - SESSIONLOCK_SECRET_KEY=${SESSIONLOCK_SECRET_KEY:-supersecretkey12345678901234567890123456789012}
+      - SESSIONLOCK_DATABASE_PATH=/data/sessionlock.sqlite3
+      - SESSIONLOCK_REDIS_URL=redis://redis:6379/0
+      - SESSIONLOCK_POSTGRES_DSN=postgresql://sessionlock:sessionlock@postgres:5432/sessionlock
+      - SESSIONLOCK_JAEGER_ENDPOINT=http://jaeger:14268/api/traces
+      - SESSIONLOCK_OTLP_ENDPOINT=http://jaeger:4317
+      - SESSIONLOCK_LOG_LEVEL=INFO
+      - SESSIONLOCK_MOCK_THREAT_INTEL=true
+    volumes:
+      - ./instance:/app/instance
+      - ./data:/app/data
+    depends_on:
+      - redis
+      - postgres
+      - jaeger
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # API workers for horizontal scaling
+  sessionlock-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "sessionlock.worker"]
+    environment:
+      - SESSIONLOCK_API_KEY=${SESSIONLOCK_API_KEY:?Set a private risk API key}
+      - SESSIONLOCK_ENV=production
+      - SESSIONLOCK_REDIS_URL=redis://redis:6379/0
+      - SESSIONLOCK_POSTGRES_DSN=postgresql://sessionlock:sessionlock@postgres:5432/sessionlock
+      - SESSIONLOCK_LOG_LEVEL=INFO
+    depends_on:
+      - redis
+      - postgres
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Redis for caching, sessions, rate limiting
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # PostgreSQL for persistent storage
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=sessionlock
+      - POSTGRES_USER=sessionlock
+      - POSTGRES_PASSWORD=sessionlock
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sessionlock"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Jaeger for distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    ports:
+      - "16686:16686"  # UI
+      - "6831:6831/udp"  # Jaeger agent
+      - "14268:14268"  # Collector HTTP
+      - "4317:4317"    # OTLP gRPC
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - SPAN_STORAGE_TYPE=badger
+    volumes:
+      - jaeger_data:/var/lib/jaeger
+
+  # Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:11.0.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # MinIO for model artifacts (S3-compatible) - disabled, using local filesystem
+  # minio:
+  #   image: minio/minio:RELEASE.2024-10-24T20-18-35Z
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   environment:
+  #     - MINIO_ROOT_USER=minioadmin
+  #     - MINIO_ROOT_PASSWORD=minioadmin
+  #   volumes:
+  #     - minio_data:/data
+  #   command: server /data --console-address ":9001"
+
+volumes:
+  redis_data:
+  postgres_data:
+  jaeger_data:
+  prometheus_data:
+  grafana_data:
+  # minio_data:

@@ -1,0 +1,144 @@
+/* ── SessionLock theme tokens ─────────────────────────────────────────
+   The single palette every surface shares: near-white canvas, white
+   panels, ink type, one blue accent, quiet neutral borders. Legacy
+   `--gold-*` names are kept as aliases so older component styles resolve
+   to the same accent instead of drifting back to a warm palette. */
+
+:root {
+    color-scheme: light;
+    --ink: #0b1526;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --muted-light: #94a3b8;
+    --line: #e6e9ef;
+    --line-strong: #d4dae3;
+    --page: #f6f7f9;
+    --surface: #ffffff;
+    --surface-soft: #f9fafb;
+    --subtle: #f4f6f8;
+    --orange: #1d4ed8;
+    --gold: #2563eb;
+    --gold-dark: #1d4ed8;
+    --gold-soft: #eff4ff;
+    --accent: #2563eb;
+    --accent-ink: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --accent-line: #d4dae3;
+    --green: #0f8a5f;
+    --green-soft: #ecfdf3;
+    --amber: #b45309;
+    --amber-soft: #fffaeb;
+    --red: #dc2626;
+    --red-soft: #fef3f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {background: var(--page) !important; color: var(--ink);}
+body.bg-grid {background-image: none !important;}
+body.noise-bg::before {display: none;}
+a {color: var(--accent-ink);}
+a:hover {color: #1e40af;}
+:where(button, a, input, select, textarea):focus-visible {outline: 2px solid var(--accent); outline-offset: 2px;}
+
+.console-shell, .console-main {background: var(--page);}
+.console-nav {background: var(--surface); color: var(--muted); border-color: var(--line);}
+.console-topbar {background: var(--surface); color: var(--ink); border-color: var(--line);}
+.console-nav .product-brand, .nav-user, .workspace-switch, .page-heading h1,
+.metric-value, .panel-heading h2, .panel h3, .card h2, .card h3, .risk-donut strong {color: var(--ink);}
+.brand-period, .eyebrow, .heading-dot, .banner-icon {color: var(--accent-ink);}
+.heading-dot {background: var(--accent);}
+.workspace-switch, .nav-user, .environment-note {border-color: var(--line);}
+.console-link, .console-nav .nav-user a {color: var(--ink-soft);}
+.console-link:hover, .workspace-switch:hover {background: var(--surface-soft); color: var(--ink);}
+.console-link.selected {background: var(--accent-soft); border-color: #c7d7fe; color: var(--accent-ink); box-shadow: inset 2px 0 var(--accent);}
+.workspace-switch small, .nav-user small, .nav-caption, .environment-note small, .topbar-right,
+.muted, .breadcrumb-divider, .page-description, .metric-label, .metric-card p, .panel-footnote,
+.identity-cell small, .device-text, .empty-state, .console-footer {color: var(--muted);}
+.tenant-avatar, .user-circle, .identity-avatar {background: var(--accent-soft); color: var(--accent-ink); border-color: var(--line);}
+.environment-note i, .live-indicator {background: var(--green); box-shadow: none;}
+.panel, .card, .stat-card, .metric-card {
+    background: var(--surface);
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+}
+.panel::before, .metric-card::before {display: none;}
+.metric-card:hover {border-color: var(--line-strong);}
+.overview-banner {background: var(--accent-soft); border-color: #c7d7fe; color: var(--ink-soft);}
+.overview-banner p, .banner-badge, .subtle-badge, .environment-pill, .count-badge {
+    background: var(--surface-soft);
+    border-color: var(--line);
+    color: var(--muted);
+}
+.overview-banner p {background: transparent;}
+.btn-primary, .btn-primary:hover {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 2px #10182814;
+}
+.btn-primary:hover {background: var(--accent-ink); border-color: var(--accent-ink);}
+.btn-secondary, .table-action, .topbar-passkey {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink-soft);
+}
+.btn-secondary:hover, .table-action:hover, .topbar-passkey:hover {background: var(--surface-soft); color: var(--ink);}
+.btn-ghost {color: var(--muted);}
+.input-field, .auth-label input, .signup-fields input, .signup-fields select, .auth-form input,
+.session-search input, .studio-form input, .studio-form select, .studio-form textarea, .biometric-stage textarea {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border-color: var(--line-strong) !important;
+    caret-color: var(--accent);
+}
+.input-field:focus, input:focus, textarea:focus, select:focus {box-shadow: 0 0 0 3px #2563eb1f !important; border-color: var(--accent) !important;}
+.input-field::placeholder, .session-search input::placeholder {color: var(--muted-light); opacity: 1;}
+.session-search {background: var(--surface); border-color: var(--line-strong);}
+.session-search button, .studio-form label, .signup-fields label, .auth-label {color: var(--muted);}
+.product-table th, .console-main .bg-slate-50, .console-main .bg-slate-100 {background: var(--surface-soft) !important; color: var(--muted); border-color: var(--line);}
+.product-table td, .console-main table tbody tr, .console-main .border-slate-100, .feed-item,
+.risk-legend>div, .coverage-list p, .investigation-context>div {border-color: var(--line); color: var(--ink-soft);}
+.product-table tbody tr:hover, .console-main .hover\:bg-slate-50:hover {background: var(--surface-soft);}
+.console-main .text-slate-900, .console-main .text-slate-700, .console-main .text-slate-600 {color: var(--ink) !important;}
+.console-main .text-slate-500, .investigation-context dt, .coverage-list span, .investigation-context dd,
+.review-empty p, .risk-legend p, .feed-item div>span, .event-decision {color: var(--muted) !important;}
+.feed-icon, .review-shield {background: var(--surface-soft); border-color: var(--line); color: var(--muted);}
+.status-active {color: var(--green);}
+.risk-tag.low {background: var(--green-soft); color: var(--green);}
+.risk-tag.medium {background: var(--amber-soft); color: var(--amber);}
+.risk-tag.high {background: var(--red-soft); color: var(--red);}
+.risk-donut>div, .risk-meter>div {background: var(--surface); border-color: var(--line);}
+.risk-meter {background: conic-gradient(var(--accent) var(--risk), var(--line) 0); box-shadow: none;}
+.risk-meter small, .instrument-copy, .instrument-copy span, .advisory small, .advisory p,
+.advisory details, .command-strip, .command-strip strong {color: var(--muted);}
+.instrument-copy h3, .studio-report h2, .studio-report h3 {color: var(--ink);}
+.telemetry-event {border-color: var(--line); color: var(--ink-soft);}
+.telemetry-event:hover {background: var(--surface-soft);}
+.telemetry-event span:first-child, .telemetry-event span:last-child, .studio-report, .advisory a {color: var(--accent-ink);}
+.advisory, .command-strip {background: var(--surface-soft); border-color: var(--line);}
+.advisory {border-left-color: var(--accent);}
+.auth-form-area, .signup-main, .enrollment-page {background: var(--page);}
+.auth-form, .enrollment-card {background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow);}
+.auth-story, .signup-story {background: #0b1526; color: #e2e8f0;}
+.auth-story::after, .signup-story::after {border-color: #ffffff1a; box-shadow: 0 0 0 60px #ffffff08, 0 0 0 120px #ffffff05;}
+.auth-story-content h1 span, .signup-story h1 span {background: none; color: #93c5fd; -webkit-text-fill-color: currentColor;}
+.signup-story>div>p:not(.eyebrow), .signup-story>small, .setup-steps li, .signup-top, .signup-fields label>small,
+.auth-help, .enrollment-instructions, .enrollment-card details {color: var(--muted);}
+.setup-steps b, .signup-top a, .signup-entry, .enrollment-page>.product-brand, .password-wrap button {color: var(--accent-ink);}
+.auth-form h2, .signup-form h2, .signup-fields h3, .enrollment-card h1 {color: var(--ink); border-color: var(--line);}
+.setup-key, .auth-notice {background: var(--accent-soft); color: var(--accent-ink); border-color: #c7d7fe;}
+.auth-error {background: var(--red-soft); color: #b42318; border-color: #fecdca;}
+.auth-code-meter {background: var(--line);}
+.auth-code-meter #code-progress {background: var(--accent);}
+.risk-cinema, .assessment-overlay {background: var(--page); border-color: var(--line); color: var(--ink);}
+.risk-orbit, .scan-orb {border-color: var(--line); box-shadow: none;}
+.risk-orbit::after, .scan-orb {border-top-color: var(--accent);}
+.risk-orbit strong, .verification-rail .current {color: var(--accent-ink); border-color: var(--accent);}
+.verification-rail, .risk-cinema p, .assessment-overlay p, .consent-line, .status-text {color: var(--muted);}
+.verification-rail span, .waveform, .forensic-table pre {background: var(--surface-soft); border-color: var(--line); color: var(--ink-soft);}
+.consent-line input {accent-color: var(--accent);}
+.auth-story, .console-shell, .console-main {scrollbar-color: #c3cad4 var(--page);}

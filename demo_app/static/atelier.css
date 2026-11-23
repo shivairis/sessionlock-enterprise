@@ -1,0 +1,1159 @@
+/* ── SessionLock console skin ────────────────────────────────────────
+   A restrained enterprise layer: near-white canvas, white surfaces,
+   one blue accent, crisp Inter type and quiet borders. Loaded last so
+   every console page shares the same system without touching each
+   template.
+
+   Deliberately no gradients on data surfaces, no pointer followers, no
+   decorative motion. Motion is limited to a 140–200ms hover/focus
+   response and one short page entrance. */
+
+html:has(.console-shell) {
+    --canvas: #f6f7f9;
+    --surface: #ffffff;
+    --surface-soft: #f9fafb;
+    --surface-tint: #f2f6ff;
+    --ink: #0b1526;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --muted-light: #94a3b8;
+    --line: #e6e9ef;
+    --line-strong: #d4dae3;
+    --accent: #2563eb;
+    --accent-ink: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --green: #0f8a5f;
+    --green-soft: #ecfdf3;
+    --amber: #b45309;
+    --amber-soft: #fffaeb;
+    --red: #dc2626;
+    --red-soft: #fef3f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f;
+    --shadow-md: 0 4px 12px -2px #10182812, 0 2px 6px -2px #1018280a;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: light;
+}
+
+/* One product accent, with a quieter hue per desk for context only. */
+html:has(.console-shell):has(body[data-page="dashboard"]) {--accent: #2563eb; --accent-ink: #1d4ed8; --accent-soft: #eff4ff;}
+html:has(.console-shell):has(body[data-page="inspection"]) {--accent: #2563eb; --accent-ink: #1d4ed8; --accent-soft: #eff4ff;}
+html:has(.console-shell):has(body[data-page="websites"]) {--accent: #0f766e; --accent-ink: #0f766e; --accent-soft: #f0fdfa;}
+html:has(.console-shell):has(body[data-page="biometrics"]) {--accent: #0f766e; --accent-ink: #0f766e; --accent-soft: #f0fdfa;}
+html:has(.console-shell):has(body[data-page="policies"]) {--accent: #6d28d9; --accent-ink: #6d28d9; --accent-soft: #f5f3ff;}
+html:has(.console-shell):has(body[data-page="incidents"]) {--accent: #b42318; --accent-ink: #b42318; --accent-soft: #fef3f2;}
+html:has(.console-shell):has(body[data-page="operator"]) {--accent: #b42318; --accent-ink: #b42318; --accent-soft: #fef3f2;}
+html:has(.console-shell):has(body[data-page="assistant"]) {--accent: #2563eb; --accent-ink: #1d4ed8; --accent-soft: #eff4ff;}
+html:has(.console-shell):has(body[data-page="admin"]) {--accent: #334155; --accent-ink: #334155; --accent-soft: #f1f5f9;}
+
+html:has(.console-shell) body {
+    background: var(--canvas) !important;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html:has(.console-shell) .console-shell {
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+html:has(.console-shell) .console-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 0;
+    background: var(--canvas);
+}
+html:has(.console-shell) .console-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 28px clamp(24px, 3vw, 40px) 44px;
+    background: none;
+}
+html:has(.console-shell) .console-main > * {animation: sl-enter .32s cubic-bezier(.2, .7, .3, 1) both;}
+html:has(.console-shell) .console-main > *:nth-child(2) {animation-delay: .02s;}
+html:has(.console-shell) .console-main > *:nth-child(3) {animation-delay: .04s;}
+@keyframes sl-enter {
+    from {opacity: 0; transform: translateY(4px);}
+    to {opacity: 1; transform: none;}
+}
+
+/* ── Type ───────────────────────────────────────────────────────────── */
+html:has(.console-shell) h1,
+html:has(.console-shell) h2,
+html:has(.console-shell) h3 {
+    font-family: var(--display);
+    color: var(--ink);
+    font-weight: 600;
+}
+html:has(.console-shell) .page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+html:has(.console-shell) .page-heading h1 {
+    font-size: clamp(26px, 2.4vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+html:has(.console-shell) .page-description {
+    max-width: 76ch;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+html:has(.console-shell) .eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font: 600 10.5px/1.4 var(--sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+html:has(.console-shell) .heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+html:has(.console-shell) .mono,
+html:has(.console-shell) code,
+html:has(.console-shell) kbd {font-family: var(--mono);}
+html:has(.console-shell) .muted {color: var(--muted);}
+
+/* ── Surfaces ───────────────────────────────────────────────────────── */
+html:has(.console-shell) .panel,
+html:has(.console-shell) .card,
+html:has(.console-shell) .stat-card,
+html:has(.console-shell) .metric-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    overflow: hidden;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+html:has(.console-shell) .panel:hover,
+html:has(.console-shell) .metric-card:hover,
+html:has(.console-shell) .stat-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+}
+html:has(.console-shell) .panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 0 0 14px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+}
+html:has(.console-shell) .panel-heading h2,
+html:has(.console-shell) .card h2,
+html:has(.console-shell) .panel h3 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    line-height: 1.3;
+}
+html:has(.console-shell) .panel-heading .page-description {margin-top: 4px; font-size: 12.5px;}
+html:has(.console-shell) .panel-footnote {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+html:has(.console-shell) .btn-primary,
+html:has(.console-shell) .btn-secondary,
+html:has(.console-shell) .btn-ghost,
+html:has(.console-shell) .overview-action,
+html:has(.console-shell) .table-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: var(--radius-sm);
+    font: 600 12px/1 var(--sans);
+    letter-spacing: .005em;
+    text-transform: none;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+html:has(.console-shell) .btn-primary,
+html:has(.console-shell) .overview-action {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    padding: 9px 15px;
+    box-shadow: 0 1px 2px #10182814;
+}
+html:has(.console-shell) .btn-primary:hover,
+html:has(.console-shell) .overview-action:hover {
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+    box-shadow: 0 2px 6px #1018281f;
+}
+html:has(.console-shell) .btn-secondary {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    padding: 8px 13px;
+}
+html:has(.console-shell) .btn-secondary:hover {background: var(--surface-soft); border-color: #b8c0cc; color: var(--ink);}
+html:has(.console-shell) .btn-ghost {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 10px;
+}
+html:has(.console-shell) .btn-ghost:hover {background: var(--surface-soft); color: var(--ink);}
+html:has(.console-shell) .table-action {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    padding: 6px 10px;
+    font-size: 11px;
+}
+html:has(.console-shell) .table-action:hover {border-color: var(--line-strong); background: var(--surface-soft); color: var(--ink);}
+html:has(.console-shell) .overview-text-action {
+    color: var(--accent-ink);
+    font: 600 12px/1.3 var(--sans);
+    text-decoration: none;
+}
+html:has(.console-shell) .overview-text-action:hover {text-decoration: underline; text-underline-offset: 3px;}
+html:has(.console-shell) button:focus-visible,
+html:has(.console-shell) a:focus-visible,
+html:has(.console-shell) input:focus-visible,
+html:has(.console-shell) textarea:focus-visible,
+html:has(.console-shell) select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+html:has(.console-shell) .product-table,
+html:has(.console-shell) table {border-collapse: separate; border-spacing: 0; width: 100%;}
+html:has(.console-shell) .product-table th,
+html:has(.console-shell) table thead th {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--muted);
+    font: 600 10px/1.3 var(--sans);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+}
+html:has(.console-shell) table thead th:first-child {border-top-left-radius: 8px; border-bottom-left-radius: 8px;}
+html:has(.console-shell) table thead th:last-child {border-top-right-radius: 8px; border-bottom-right-radius: 8px;}
+html:has(.console-shell) .product-table td,
+html:has(.console-shell) table tbody td {
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+html:has(.console-shell) .product-table tbody tr:hover,
+html:has(.console-shell) table tbody tr:hover {background: var(--surface-soft);}
+html:has(.console-shell) .product-table tbody tr:last-child td,
+html:has(.console-shell) table tbody tr:last-child td {border-bottom: 0;}
+html:has(.console-shell) .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+html:has(.console-shell) .table-scroll table {min-width: 640px;}
+html:has(.console-shell) .device-text {color: var(--muted); font: 500 11px/1.5 var(--mono);}
+html:has(.console-shell) .identity-cell {display: flex; align-items: center; gap: 10px;}
+html:has(.console-shell) .identity-avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font: 600 11px/1 var(--sans);
+}
+html:has(.console-shell) .empty-state {
+    padding: 32px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+/* ── Inputs ─────────────────────────────────────────────────────────── */
+html:has(.console-shell) .input-field,
+html:has(.console-shell) input[type="text"],
+html:has(.console-shell) input[type="search"],
+html:has(.console-shell) input[type="email"],
+html:has(.console-shell) input[type="password"],
+html:has(.console-shell) input[type="number"],
+html:has(.console-shell) select,
+html:has(.console-shell) textarea {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 9px 11px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+html:has(.console-shell) .input-field:focus,
+html:has(.console-shell) input:focus,
+html:has(.console-shell) textarea:focus,
+html:has(.console-shell) select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px #2563eb1f;
+}
+html:has(.console-shell) ::placeholder {color: var(--muted-light);}
+html:has(.console-shell) .session-search {min-width: 230px;}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+html:has(.console-shell) .console-nav {
+    display: flex;
+    flex-direction: column;
+    width: 248px;
+    padding: 20px 12px 12px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+html:has(.console-shell) .console-nav .product-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 8px 2px;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+}
+html:has(.console-shell) .brand-mark {width: 24px; height: 29px; background: none !important; border-radius: 0;}
+html:has(.console-shell) .brand-period {color: var(--accent);}
+html:has(.console-shell) .workspace-switch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 14px 0 2px;
+    padding: 8px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    transition: border-color .16s ease, background .16s ease;
+}
+html:has(.console-shell) .workspace-switch:hover {border-color: var(--line-strong); background: var(--surface-soft);}
+html:has(.console-shell) .workspace-switch div {font-size: 12px; font-weight: 600; line-height: 1.3; min-width: 0;}
+html:has(.console-shell) .workspace-switch small {display: block; color: var(--muted); font-size: 10.5px; font-weight: 400;}
+html:has(.console-shell) .tenant-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #fff;
+    font: 600 12px/1 var(--sans);
+}
+html:has(.console-shell) .nav-caption {
+    margin: 16px 8px 7px;
+    padding: 0;
+    border: 0;
+    color: var(--muted-light);
+    font: 600 9px/1 var(--sans);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+html:has(.console-shell) .console-nav nav {display: flex; flex-direction: column; gap: 1px;}
+html:has(.console-shell) .console-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--ink-soft);
+    font: 500 12.5px/1.3 var(--sans);
+    transition: background .14s ease, color .14s ease;
+}
+html:has(.console-shell) .console-link > span:first-child {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--muted);
+    font-size: 12px;
+}
+html:has(.console-shell) .console-link:hover {background: var(--surface-soft); color: var(--ink);}
+html:has(.console-shell) .console-link:hover > span:first-child {color: var(--ink-soft);}
+html:has(.console-shell) .console-link.selected {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+html:has(.console-shell) .console-link.selected > span:first-child {color: var(--accent-ink);}
+html:has(.console-shell) .nav-bottom {margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);}
+html:has(.console-shell) .environment-note {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0 0 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    color: var(--ink-soft);
+    font: 600 10.5px/1.4 var(--sans);
+}
+html:has(.console-shell) .environment-note i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--green);
+}
+html:has(.console-shell) .environment-note small {color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.5;}
+html:has(.console-shell) .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 3px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+}
+html:has(.console-shell) .nav-user div {min-width: 0; line-height: 1.3;}
+html:has(.console-shell) .nav-user small {display: block; color: var(--muted); font-size: 10.5px; font-weight: 400;}
+html:has(.console-shell) .nav-user a {margin-left: auto; color: var(--muted);}
+html:has(.console-shell) .nav-user a:hover {color: var(--ink);}
+
+/* ── Top bar ────────────────────────────────────────────────────────── */
+html:has(.console-shell) .console-topbar {
+    height: 56px;
+    padding: 0 clamp(20px, 3vw, 40px);
+    background: #ffffffeb;
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px) saturate(1.1);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    color: var(--ink);
+}
+html:has(.console-shell) .console-topbar > div:first-child {
+    color: var(--muted);
+    font: 500 12.5px/1 var(--sans);
+}
+html:has(.console-shell) .console-topbar .muted {
+    color: var(--muted-light);
+    font: 600 9.5px/1 var(--sans);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+html:has(.console-shell) .topbar-right {gap: 6px; min-width: 0;}
+html:has(.console-shell) .language-switch {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    padding: 5px 7px;
+    color: var(--ink-soft);
+    font-size: 11.5px;
+}
+html:has(.console-shell) .environment-pill {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    padding: 5px 8px;
+    font: 600 9.5px/1 var(--sans);
+    letter-spacing: .06em;
+}
+html:has(.console-shell) .topbar-passkey {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 7px;
+    font: 500 11.5px/1 var(--sans);
+}
+html:has(.console-shell) .topbar-passkey:hover {background: var(--surface-soft); color: var(--ink);}
+html:has(.console-shell) .console-ai-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    padding: 6px 10px;
+    font: 600 11.5px/1 var(--sans);
+    transition: background .16s ease, border-color .16s ease;
+}
+html:has(.console-shell) .console-ai-link:hover {background: var(--accent-ink); border-color: var(--accent-ink);}
+html:has(.console-shell) .live-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px #0f8a5f1f;
+}
+html:has(.console-shell) [data-live-status] {
+    color: var(--muted);
+    font: 500 10.5px/1 var(--sans);
+    letter-spacing: .02em;
+}
+html:has(.console-shell) .user-circle {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink-soft);
+    font: 600 11px/1 var(--sans);
+}
+
+/* ── Workspace pulse ────────────────────────────────────────────────── */
+html:has(.console-shell) .pulse-rail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 clamp(20px, 3vw, 40px);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+}
+html:has(.console-shell) .pulse-rail::before {
+    content: "LIVE";
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--green-soft);
+    color: var(--green);
+    font: 700 8.5px/1 var(--sans);
+    letter-spacing: .08em;
+    flex: none;
+}
+html:has(.console-shell) .pulse-rail-signal {display: none;}
+html:has(.console-shell) .pulse-rail-quote {
+    margin: 0;
+    color: var(--ink-soft);
+    font: 400 12.5px/1.35 var(--sans);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html:has(.console-shell) .pulse-rail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: var(--muted);
+    font: 500 10.5px/1 var(--sans);
+    white-space: nowrap;
+}
+html:has(.console-shell) .pulse-rail-state {display: inline-flex; align-items: center; gap: 5px; color: var(--green);}
+html:has(.console-shell) .pulse-rail-state i {width: 5px; height: 5px; border-radius: 50%; background: var(--green);}
+html:has(.console-shell) .pulse-rail-next {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--muted);
+    transition: background .14s ease, color .14s ease;
+}
+html:has(.console-shell) .pulse-rail-next:hover {background: var(--surface-soft); color: var(--ink);}
+
+/* ── Dashboard ──────────────────────────────────────────────────────── */
+html:has(.console-shell) #security-overview .panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+html:has(.console-shell) #security-overview .panel h2 {color: var(--ink); font-size: 16px; letter-spacing: -.015em;}
+html:has(.console-shell) .overview-command {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(190px, .35fr);
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 28px 30px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fbfcfe 0%, #ffffff 100%);
+    box-shadow: var(--shadow);
+}
+html:has(.console-shell) .overview-command-copy {min-width: 0;}
+html:has(.console-shell) .overview-workspace {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-ink);
+    font: 600 11px/1.4 var(--sans);
+}
+html:has(.console-shell) .overview-command h1 {
+    margin: 10px 0 10px;
+    font-family: var(--display);
+    font-size: clamp(34px, 4vw, 48px);
+    font-weight: 600;
+    letter-spacing: -.045em;
+    line-height: 1.04;
+    text-wrap: balance;
+}
+html:has(.console-shell) .overview-command p {
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.65;
+}
+html:has(.console-shell) .overview-command-actions {display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap;}
+html:has(.console-shell) .overview-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font: 500 11.5px/1.4 var(--sans);
+}
+html:has(.console-shell) .overview-now i {width: 6px; height: 6px; border-radius: 50%; background: var(--green);}
+html:has(.console-shell) .overview-hero-visual {display: grid; place-items: center; align-self: stretch;}
+html:has(.console-shell) .overview-orbit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 142px;
+    height: 142px;
+    border: 1px solid #dbe4f3;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0 48%, #f4f7fc 49% 100%);
+    box-shadow: inset 0 0 0 10px #ffffff, inset 0 0 0 11px #e8eef8;
+    animation: none;
+}
+html:has(.console-shell) .overview-orbit span {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+}
+html:has(.console-shell) .overview-orbit i,
+html:has(.console-shell) .overview-orbit .pulse-sweep {display: none;}
+html:has(.console-shell) .overview-centre-labels {display: none;}
+html:has(.console-shell) .overview-current {
+    margin-top: 10px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--muted);
+    font: 500 10.5px/1 var(--sans);
+}
+html:has(.console-shell) .overview-current i {border-radius: 50%; background: var(--green);}
+
+/* Metrics: quiet cards, readable figures. */
+html:has(.console-shell) .overview-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+html:has(.console-shell) .overview-metric {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    min-width: 0;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+html:has(.console-shell) .overview-metric:hover {border-color: var(--line-strong); box-shadow: var(--shadow-md);}
+html:has(.console-shell) .overview-metric-heading {display: flex; align-items: center; gap: 9px;}
+html:has(.console-shell) .overview-metric-heading > span {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 13px;
+}
+html:has(.console-shell) .overview-metric .metric-label {
+    color: var(--muted);
+    font: 600 10.5px/1.4 var(--sans);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+html:has(.console-shell) .overview-metric .metric-value {
+    margin: 14px 0 6px;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: clamp(28px, 2.6vw, 34px);
+    font-weight: 600;
+    letter-spacing: -.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+html:has(.console-shell) .overview-metric p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+html:has(.console-shell) .overview-metric p a {color: var(--accent-ink); text-decoration: none;}
+html:has(.console-shell) .overview-metric p a:hover {text-decoration: underline;}
+
+/* Charts and feeds */
+html:has(.console-shell) .overview-live-grid {gap: 14px;}
+html:has(.console-shell) .overview-chart-heading h2,
+html:has(.console-shell) .panel h2 {font-family: var(--display);}
+html:has(.console-shell) .overview-chart,
+html:has(.console-shell) .overview-donut {filter: none;}
+html:has(.console-shell) .overview-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface-soft);
+}
+html:has(.console-shell) .overview-switch button {
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    padding: 5px 8px;
+    color: var(--muted);
+    font: 500 11px/1 var(--sans);
+}
+html:has(.console-shell) .overview-switch button[aria-pressed="true"] {background: var(--surface); color: var(--ink); box-shadow: var(--shadow);}
+html:has(.console-shell) .overview-legend span,
+html:has(.console-shell) .overview-chart-note {color: var(--muted); font: 400 11px/1.5 var(--sans);}
+html:has(.console-shell) .overview-legend i {border-radius: 2px;}
+html:has(.console-shell) .overview-event-row {border-bottom: 1px solid var(--line);}
+html:has(.console-shell) .overview-event-row:hover {background: var(--surface-soft);}
+html:has(.console-shell) .overview-outcome {font: 500 11.5px/1.4 var(--sans);}
+html:has(.console-shell) .overview-detail-grid,
+html:has(.console-shell) .overview-columns,
+html:has(.console-shell) .case-grid {gap: 14px;}
+
+/* ── Chips ──────────────────────────────────────────────────────────── */
+html:has(.console-shell) .review-state,
+html:has(.console-shell) .risk-tag,
+html:has(.console-shell) .subtle-badge,
+html:has(.console-shell) .banner-badge,
+html:has(.console-shell) .overview-event-badge,
+html:has(.console-shell) .status-active,
+html:has(.console-shell) .status-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-soft) !important;
+    padding: 4px 7px;
+    color: var(--ink-soft);
+    font: 600 10px/1.2 var(--sans);
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+html:has(.console-shell) .risk-tag.high,
+html:has(.console-shell) .risk-tag[data-risk="high"] {border-color: #fecdca; background: var(--red-soft) !important; color: var(--red);}
+html:has(.console-shell) .risk-tag.medium {border-color: #fedf89; background: var(--amber-soft) !important; color: var(--amber);}
+html:has(.console-shell) .risk-tag.low {border-color: #a9efc5; background: var(--green-soft) !important; color: var(--green);}
+html:has(.console-shell) .review-state {border-color: #c7d7fe; background: var(--accent-soft) !important; color: var(--accent-ink);}
+html:has(.console-shell) .status-active {border-color: #a9efc5; background: var(--green-soft) !important; color: var(--green);}
+
+/* ── Live inspection ────────────────────────────────────────────────── */
+html:has(.console-shell) .review-grid {display: grid; gap: 14px;}
+html:has(.console-shell) .review-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font: 500 10.5px/1 var(--sans);
+    white-space: nowrap;
+}
+html:has(.console-shell) .review-live i {width: 6px; height: 6px; border-radius: 50%; background: var(--green);}
+html:has(.console-shell) .review-livebar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 14px 0 14px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    color: var(--muted);
+    font: 500 11.5px/1.3 var(--sans);
+}
+html:has(.console-shell) .review-livebar strong {color: var(--ink); font: 600 18px/1 var(--display);}
+html:has(.console-shell) .review-livebar small {color: var(--muted);}
+html:has(.console-shell) .review-rule {color: var(--muted); font: 500 10px/1 var(--mono);}
+html:has(.console-shell) .review-cadence {display: inline-flex; align-items: center; gap: 7px; margin-left: auto;}
+html:has(.console-shell) .review-cadence b {color: var(--ink-soft);}
+html:has(.console-shell) .review-pause {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: 6px 11px;
+    color: var(--ink-soft);
+    font: 500 11px/1 var(--sans);
+}
+html:has(.console-shell) .review-pause:hover {background: var(--surface-soft);}
+html:has(.console-shell) .review-table-wrap {border: 1px solid var(--line); border-radius: var(--radius-sm); overflow-x: auto;}
+html:has(.console-shell) .review-table th small {display: block; margin-top: 3px; color: var(--muted); font: 400 10.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none;}
+html:has(.console-shell) .signal-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-soft);
+    padding: 4px 7px;
+    color: var(--muted);
+    font: 500 10px/1.2 var(--sans);
+    white-space: nowrap;
+}
+html:has(.console-shell) .signal-state::before {content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor;}
+html:has(.console-shell) .signal-new,
+html:has(.console-shell) .signal-elevated {border-color: #fedf89; background: var(--amber-soft); color: var(--amber);}
+html:has(.console-shell) .signal-critical {border-color: #fecdca; background: var(--red-soft); color: var(--red);}
+html:has(.console-shell) .signal-steady {border-color: #a9efc5; background: var(--green-soft); color: var(--green);}
+html:has(.console-shell) .review-decision > p {color: var(--ink-soft); font-size: 13.5px; line-height: 1.6;}
+html:has(.console-shell) .review-changes {display: grid; gap: 6px; margin: 14px 0; padding: 0; list-style: none;}
+html:has(.console-shell) .review-changes li {
+    padding: 8px 10px 8px 26px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--ink-soft);
+    font-size: 12px;
+    position: relative;
+}
+html:has(.console-shell) .review-changes li::before {content: "•"; position: absolute; left: 11px; color: var(--accent);}
+html:has(.console-shell) .review-meta {display: grid; gap: 10px; margin-top: 14px;}
+html:has(.console-shell) .review-meta div {display: grid; gap: 2px;}
+html:has(.console-shell) .review-meta dt {color: var(--muted-light); font: 600 9.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase;}
+html:has(.console-shell) .review-meta dd {margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.55;}
+html:has(.console-shell) .review-controls {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;}
+html:has(.console-shell) .review-controls button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    text-align: left;
+    transition: border-color .14s ease, background .14s ease;
+}
+html:has(.console-shell) .review-controls button:hover {border-color: var(--accent); background: var(--accent-soft);}
+html:has(.console-shell) .review-controls strong {color: var(--ink); font-size: 12px;}
+html:has(.console-shell) .review-controls span {color: var(--muted); font-size: 11px; line-height: 1.45;}
+
+/* ── Policies, websites, studio forms ───────────────────────────────── */
+html:has(.console-shell) .studio-form {display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 12px 0;}
+html:has(.console-shell) .policy-layout {display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .45fr); gap: 14px;}
+html:has(.console-shell) .policy-bands {display: flex; flex-wrap: wrap; gap: 4px;}
+html:has(.console-shell) .policy-bands span {border: 1px solid var(--line); border-radius: 4px; background: var(--surface-soft); color: var(--ink-soft); font-size: 10.5px; padding: 4px 6px;}
+html:has(.console-shell) .policy-bands span[data-band="step_up"] {border-color: #fedf89; background: var(--amber-soft); color: var(--amber);}
+html:has(.console-shell) .policy-bands span[data-band="revoke"],
+html:has(.console-shell) .policy-bands span[data-band="pause"] {border-color: #fecdca; background: var(--red-soft); color: var(--red);}
+html:has(.console-shell) .policy-slider {accent-color: var(--accent);}
+html:has(.console-shell) .policy-summary {
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+html:has(.console-shell) .overview-banner {
+    border: 1px solid #c7d7fe;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--ink-soft);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+html:has(.console-shell) .feed-item,
+html:has(.console-shell) .event-feed > * {padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px;}
+html:has(.console-shell) .feed-item:last-child {border-bottom: 0;}
+html:has(.console-shell) .website-flow > div,
+html:has(.console-shell) .website-flow > article {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 18px;
+    box-shadow: var(--shadow);
+}
+html:has(.console-shell) .website-flow small {color: var(--muted); font: 600 9.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase;}
+html:has(.console-shell) .website-flow strong {color: var(--ink); font-size: 14px;}
+html:has(.console-shell) .website-flow span {color: var(--muted); font-size: 12px;}
+html:has(.console-shell) .website-decision {background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius-sm);}
+html:has(.console-shell) .website-stream .feed-item[aria-pressed="true"] {background: var(--accent-soft); box-shadow: inset 2px 0 var(--accent);}
+html:has(.console-shell) .website-inspector .product-table .signal-drift {color: var(--amber); font-weight: 600;}
+html:has(.console-shell) .website-danger {color: var(--red);}
+
+/* ── Ask SessionLock page ───────────────────────────────────────────── */
+html:has(.console-shell) .ask-shell {max-width: 1080px;}
+html:has(.console-shell) .ask-header {
+    padding: 24px 26px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+html:has(.console-shell) .ask-header h1 {font-size: clamp(28px, 3vw, 36px); letter-spacing: -.035em;}
+html:has(.console-shell) .ask-lede {color: var(--muted); font-size: 13.5px; line-height: 1.6;}
+html:has(.console-shell) .ask-provider,
+html:has(.console-shell) .ask-scope {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-soft);
+    padding: 4px 7px;
+    color: var(--muted);
+    font: 600 10px/1.2 var(--sans);
+}
+html:has(.console-shell) .ask-provider {border-color: #c7d7fe; background: var(--accent-soft); color: var(--accent-ink);}
+html:has(.console-shell) .ask-room {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+html:has(.console-shell) .ask-turn-bot .ask-bubble {
+    border: 1px solid var(--line);
+    border-radius: 10px 10px 10px 3px;
+    background: var(--surface-soft);
+    padding: 11px 13px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.65;
+}
+html:has(.console-shell) .ask-turn-user .ask-bubble {
+    border: 0;
+    border-radius: 10px 10px 3px 10px;
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+html:has(.console-shell) .ask-avatar {border: 0; border-radius: 7px; background: var(--ink); color: #fff;}
+html:has(.console-shell) .ask-name {color: var(--accent-ink); font: 600 10px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase;}
+html:has(.console-shell) .ask-composer,
+html:has(.console-shell) .ask-form {border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);}
+html:has(.console-shell) .ask-chip {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: 6px 9px;
+    color: var(--muted);
+    font: 500 11px/1.2 var(--sans);
+}
+html:has(.console-shell) .ask-chip:hover {border-color: var(--line-strong); background: var(--surface-soft); color: var(--ink);}
+html:has(.console-shell) .ask-send,
+html:has(.console-shell) .ask-form button[type="submit"] {border: 0; border-radius: 7px; background: var(--accent); color: #fff;}
+html:has(.console-shell) .ask-send:hover,
+html:has(.console-shell) .ask-form button[type="submit"]:hover {background: var(--accent-ink);}
+
+/* ── Floating workspace analyst ─────────────────────────────────────── */
+html:has(.console-shell) .ask-bot-launcher {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px -8px #10182833;
+    padding: 8px 12px 8px 8px;
+    color: var(--ink);
+    font: 600 12px/1 var(--sans);
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+html:has(.console-shell) .ask-bot-launcher:hover {border-color: var(--line-strong); box-shadow: 0 12px 28px -8px #1018283d;}
+html:has(.console-shell) .ask-bot-badge {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+}
+html:has(.console-shell) .ask-bot-live {width: 6px; height: 6px; border-radius: 50%; background: var(--green);}
+html:has(.console-shell) .ask-bot-panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 20px 48px -12px #1018284d;
+    overflow: hidden;
+}
+html:has(.console-shell) .ask-bot-head {padding: 11px 12px; border-bottom: 1px solid var(--line); background: var(--surface-soft);}
+html:has(.console-shell) .ask-bot-avatar {border: 0; border-radius: 7px; background: var(--ink); color: #fff;}
+html:has(.console-shell) .ask-bot-id strong {font-family: var(--display); font-size: 14px; font-weight: 600; letter-spacing: -.015em;}
+html:has(.console-shell) .ask-bot-id small {color: var(--muted); font: 500 9.5px/1.4 var(--sans); letter-spacing: .04em;}
+html:has(.console-shell) .ask-bot-actions button {border: 1px solid transparent; border-radius: 5px; color: var(--muted);}
+html:has(.console-shell) .ask-bot-actions button:hover {border-color: var(--line); background: var(--surface); color: var(--ink);}
+html:has(.console-shell) .ask-bot-bubble {
+    border: 1px solid var(--line);
+    border-radius: 10px 10px 10px 3px;
+    background: var(--surface-soft);
+    padding: 9px 11px;
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.6;
+}
+html:has(.console-shell) .ask-bot-turn-user .ask-bot-bubble {border: 0; border-radius: 10px 10px 3px 10px; background: var(--accent); color: #fff;}
+html:has(.console-shell) .ask-bot-chips {border-bottom: 1px solid var(--line); padding-bottom: 8px;}
+html:has(.console-shell) .ask-bot-chip {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface);
+    padding: 5px 7px;
+    color: var(--muted);
+    font: 500 10.5px/1.3 var(--sans);
+}
+html:has(.console-shell) .ask-bot-chip:hover {border-color: var(--line-strong); color: var(--ink);}
+html:has(.console-shell) .ask-bot-form {border-top: 1px solid var(--line); background: var(--surface);}
+html:has(.console-shell) .ask-bot-input textarea {border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface-soft); font-size: 12px;}
+html:has(.console-shell) .ask-bot-input textarea:focus {border-color: var(--accent); box-shadow: 0 0 0 3px #2563eb1f; background: var(--surface);}
+html:has(.console-shell) .ask-bot-send {border: 0; border-radius: 7px; background: var(--accent); color: #fff;}
+html:has(.console-shell) .ask-bot-send:hover {background: var(--accent-ink);}
+html:has(.console-shell) .ask-bot-foot {color: var(--muted); font: 500 9.5px/1.4 var(--sans);}
+html:has(.console-shell) .ask-bot-foot a {color: var(--accent-ink);}
+
+/* ── Footer ─────────────────────────────────────────────────────────── */
+html:has(.console-shell) .console-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding: 14px clamp(24px, 3vw, 40px) 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 400 11px/1.6 var(--sans);
+}
+html:has(.console-shell) .console-footer span:first-child {color: var(--ink-soft); font-weight: 600;}
+html:has(.console-shell) .console-footer a {color: var(--muted);}
+html:has(.console-shell) .console-footer a:hover {color: var(--ink);}
+
+/* ── Scrollbars ─────────────────────────────────────────────────────── */
+html:has(.console-shell) ::-webkit-scrollbar {width: 9px; height: 9px;}
+html:has(.console-shell) ::-webkit-scrollbar-track {background: transparent;}
+html:has(.console-shell) ::-webkit-scrollbar-thumb {background: #d4dae3; border: 2px solid var(--canvas); border-radius: 999px;}
+html:has(.console-shell) ::-webkit-scrollbar-thumb:hover {background: #b8c0cc;}
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+    html:has(.console-shell) .overview-command {grid-template-columns: minmax(0, 1.5fr) minmax(160px, .5fr); gap: 20px;}
+}
+@media (max-width: 1024px) {
+    html:has(.console-shell) .console-topbar > div:first-child .muted,
+    html:has(.console-shell) .console-topbar .breadcrumb-divider {display: none;}
+    html:has(.console-shell) .topbar-passkey {display: none;}
+    html:has(.console-shell) .topbar-right {gap: 5px;}
+    html:has(.console-shell) .overview-metrics {grid-template-columns: repeat(2, minmax(0, 1fr));}
+    html:has(.console-shell) .policy-layout {grid-template-columns: 1fr;}
+}
+@media (max-width: 900px) {
+    html:has(.console-shell) .console-nav {width: 220px;}
+    html:has(.console-shell) .console-main {padding: 22px 20px 36px;}
+    html:has(.console-shell) .overview-command {grid-template-columns: 1fr; padding: 22px;}
+    html:has(.console-shell) .overview-hero-visual {display: none;}
+    html:has(.console-shell) .console-topbar {padding: 0 16px;}
+    html:has(.console-shell) .topbar-ai-link span:last-child {display: none;}
+    html:has(.console-shell) [data-live-status] {display: none;}
+}
+@media (max-width: 760px) {
+    html:has(.console-shell) .console-nav {display: none;}
+    html:has(.console-shell) .console-topbar > div:first-child {font-size: 12px;}
+    html:has(.console-shell) .overview-metrics {grid-template-columns: 1fr;}
+    html:has(.console-shell) .review-grid,
+    html:has(.console-shell) .overview-live-grid {grid-template-columns: 1fr;}
+    html:has(.console-shell) .ask-bot-panel {max-width: calc(100vw - 24px);}
+    html:has(.console-shell) .page-heading h1 {font-size: 24px;}
+}
+@media (prefers-reduced-motion: reduce) {
+    html:has(.console-shell) .console-main > * {animation: none !important;}
+}

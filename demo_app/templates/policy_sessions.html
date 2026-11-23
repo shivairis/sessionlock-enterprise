@@ -1,0 +1,14 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}<a href="/policies">Policy studio</a> / Workspace sessions{% endblock %}
+{% block workspace %}
+<link rel="stylesheet" href="{{ asset_url('policies.css') }}">
+<div class="page-heading"><div><h1>Workspace sessions</h1><p class="page-description">Manage containment and recovery for the latest 100 unexpired workspace sessions.</p></div><a class="btn-secondary" href="/websites">Connected website sessions ↗</a></div>
+<section class="panel"><div class="panel-heading"><h2>Session controls</h2></div>
+<div class="table-scroll"><table class="product-table"><thead><tr><th>Account</th><th>Network</th><th>Risk</th><th>State</th><th>Last activity</th><th>Actions</th></tr></thead><tbody>
+{% for row in sessions %}<tr><td><a href="/sessions/{{ row.id }}">{{ row.user.email }}</a></td><td class="mono">{{ row.ip_address }}</td><td>{{ row.risk_score }}%</td><td><span class="subtle-badge">{{ 'Admin hold' if row.status=='held' else 'Recovery permitted' if row.status=='paused' else row.status|capitalize }}</span></td><td>{{ row.last_activity|strftime }}</td><td>
+{% if row.id == own_session %}<span class="muted">Current session</span>{% elif row.status in ['active','restricted','challenged','paused','held'] %}<div class="policy-actions">
+{% for action,label in ([('release','Allow verified recovery')] if row.status=='held' else [('pause','Pause session')]) + [('revoke','Revoke')] %}
+<form method="post" action="/policies/sessions/{{ row.id }}/{{ action }}"{% if action=='revoke' %} onsubmit="return confirm('Revoke this session and require a fresh sign-in?')"{% endif %}><button class="table-action" type="submit">{{ label }}</button></form>
+{% endfor %}</div>{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty-state">No recent sessions.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,270 @@
+/* ── Workspace creation & enrollment ──────────────────────────────────
+   These pages sit outside the console shell. They share its tokens:
+   near-white canvas, white surface, Inter, one blue accent. */
+
+:root {
+    --auth-canvas: #f6f7f9;
+    --auth-surface: #ffffff;
+    --auth-soft: #f9fafb;
+    --auth-ink: #0b1526;
+    --auth-ink-soft: #334155;
+    --auth-muted: #64748b;
+    --auth-line: #e6e9ef;
+    --auth-line-strong: #d4dae3;
+    --auth-accent: #2563eb;
+    --auth-accent-ink: #1d4ed8;
+    --auth-accent-soft: #eff4ff;
+    --auth-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --auth-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ── Create workspace ───────────────────────────────────────────────── */
+.signup-layout {
+    display: grid;
+    grid-template-columns: minmax(370px, .8fr) minmax(0, 1.2fr);
+    min-height: 100svh;
+    background: var(--auth-canvas);
+    color: var(--auth-ink);
+    font-family: var(--auth-sans);
+}
+.signup-story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 40px clamp(28px, 3.6vw, 56px);
+    overflow: hidden;
+    background:
+        radial-gradient(620px 420px at 10% 100%, #1d4ed83d, transparent 64%),
+        radial-gradient(520px 360px at 100% 0%, #0f766e2e, transparent 62%),
+        #0b1526;
+    color: #e2e8f0;
+}
+.signup-story::after {
+    content: "";
+    position: absolute;
+    right: -180px;
+    top: 16%;
+    width: 420px;
+    height: 420px;
+    border: 1px solid #ffffff14;
+    border-radius: 50%;
+    box-shadow: 0 0 0 48px #ffffff06, 0 0 0 96px #ffffff04;
+    pointer-events: none;
+}
+.signup-story .product-brand {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-family: var(--auth-sans);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+.signup-story .brand-mark {width: 26px; height: 32px; filter: invert(1) brightness(1.35);}
+.signup-story .eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: #93c5fd;
+    font: 600 10px/1.4 var(--auth-sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.signup-story h1 {
+    margin: 0 0 14px;
+    color: #fff;
+    font-family: var(--auth-sans);
+    font-size: clamp(34px, 3.8vw, 52px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+}
+.signup-story h1 span {color: #93c5fd; background: none; -webkit-text-fill-color: currentColor;}
+.signup-story > div > p:not(.eyebrow) {max-width: 38ch; color: #a8b3c4; font-size: 13.5px; line-height: 1.7;}
+.signup-story .setup-steps {display: grid; gap: 0; margin-top: 28px; padding: 0; list-style: none;}
+.setup-steps li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid #ffffff14;
+    color: #8996a8;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+.setup-steps li:last-child {border-bottom: 1px solid #ffffff14;}
+.setup-steps li.current {color: #f1f5f9;}
+.setup-steps b {color: #64748b; font: 600 10px/1.4 var(--auth-mono);}
+.setup-steps li.current b {color: #93c5fd;}
+.setup-steps small {display: block; margin-top: 5px; color: #748296; font-size: 11px; line-height: 1.5;}
+.setup-steps li.current small {color: #a8b3c4;}
+.signup-story > small {position: relative; z-index: 1; color: #6b7a8f; font: 400 10px/1.7 var(--auth-sans);}
+
+.signup-main {
+    display: grid;
+    place-items: center;
+    padding: clamp(24px, 3.4vw, 48px);
+    background: var(--auth-canvas);
+}
+.signup-form {
+    width: 100%;
+    max-width: 700px;
+    padding: clamp(24px, 2.6vw, 36px);
+    border: 1px solid var(--auth-line);
+    border-radius: 16px;
+    background: var(--auth-surface);
+    box-shadow: 0 1px 2px #1018280a, 0 24px 56px -28px #10182833;
+    color: var(--auth-ink);
+}
+.signup-top {display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; color: var(--auth-muted); font: 500 11.5px/1.4 var(--auth-sans);}
+.signup-top a {color: var(--auth-accent-ink); font-weight: 600; text-decoration: none;}
+.signup-top a:hover {text-decoration: underline; text-underline-offset: 3px;}
+.signup-form h2 {
+    margin: 0;
+    color: var(--auth-ink);
+    font-family: var(--auth-sans);
+    font-size: clamp(27px, 2.5vw, 33px);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+.signup-form .page-description {margin-top: 8px; color: var(--auth-muted); font-size: 13px; line-height: 1.55;}
+.signup-fields {display: grid; gap: 17px; margin-top: 22px;}
+.signup-fields h3 {
+    display: block;
+    margin-top: 4px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--auth-line);
+    color: var(--auth-ink-soft);
+    font: 600 10.5px/1.4 var(--auth-sans);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.signup-fields label {color: var(--auth-ink-soft); font: 500 11.5px/1.4 var(--auth-sans);}
+.signup-fields input,
+.signup-fields select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 11px;
+    border: 1px solid var(--auth-line-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--auth-ink);
+    font: 400 12.5px/1.4 var(--auth-sans);
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+.signup-fields input:focus,
+.signup-fields select:focus {outline: none; border-color: var(--auth-accent); box-shadow: 0 0 0 3px #2563eb1f;}
+.signup-fields label > small {margin-top: 5px; color: var(--auth-muted); font-size: 10.5px; line-height: 1.45;}
+.signup-fields .btn-primary {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--auth-accent);
+    border-radius: 8px;
+    background: var(--auth-accent);
+    color: #fff;
+    font: 600 12.5px/1 var(--auth-sans);
+    box-shadow: 0 1px 2px #10182814;
+    transition: background .16s ease, border-color .16s ease;
+}
+.signup-fields .btn-primary:hover {background: var(--auth-accent-ink); border-color: var(--auth-accent-ink);}
+.signup-fields .btn-primary:active {background: #1e40af;}
+.signup-fields .btn-primary:disabled {cursor: wait; background: #94a3b8; border-color: #94a3b8;}
+.field-pair {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;}
+
+.auth-help {color: var(--auth-muted); font-size: 11px; line-height: 1.65;}
+.auth-error {
+    padding: 9px 12px;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    background: #fef3f2;
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.auth-notice {
+    padding: 9px 12px;
+    border: 1px solid #c7d7fe;
+    border-radius: 8px;
+    background: var(--auth-accent-soft);
+    color: var(--auth-accent-ink);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.environment-pill {
+    padding: 5px 8px;
+    border: 1px solid var(--auth-line);
+    border-radius: 5px;
+    background: var(--auth-soft);
+    color: var(--auth-muted);
+    font: 600 9.5px/1 var(--auth-sans);
+    letter-spacing: .06em;
+}
+
+/* ── Enrollment ─────────────────────────────────────────────────────── */
+.enrollment-page {
+    min-height: 100svh;
+    padding: 32px 16px 48px;
+    background: var(--auth-canvas);
+    color: var(--auth-ink);
+    font-family: var(--auth-sans);
+}
+.enrollment-page > .product-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 22px;
+    color: var(--auth-ink);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+.enrollment-page > .product-brand .brand-mark {width: 24px; height: 29px;}
+.enrollment-card {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: clamp(22px, 3vw, 34px);
+    border: 1px solid var(--auth-line);
+    border-radius: 14px;
+    background: var(--auth-surface);
+    box-shadow: 0 1px 2px #1018280a, 0 24px 56px -30px #10182833;
+}
+.enrollment-card h1 {margin: 0 0 8px; color: var(--auth-ink); font-family: var(--auth-sans); font-size: clamp(26px, 2.6vw, 32px); font-weight: 600; letter-spacing: -.035em; line-height: 1.15;}
+.enrollment-card .page-description {color: var(--auth-muted); font-size: 13px; line-height: 1.6;}
+.enrollment-card .input-field {border-radius: 8px;}
+.enrollment-instructions {color: var(--auth-muted); font-size: 12px; line-height: 1.7;}
+.setup-key {
+    padding: 9px 11px;
+    border: 1px solid #c7d7fe;
+    border-radius: 8px;
+    background: var(--auth-accent-soft);
+    color: var(--auth-accent-ink);
+    font-family: var(--auth-mono);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+    .signup-layout {grid-template-columns: 1fr;}
+    .signup-story {padding: 28px 22px; gap: 24px;}
+    .signup-story h1 {font-size: clamp(30px, 6.5vw, 42px);}
+    .signup-story .setup-steps,
+    .signup-story > small {display: none;}
+    .signup-main {padding: 22px 16px 36px;}
+    .signup-form {border-radius: 12px; padding: 22px 18px;}
+}
+@media (max-width: 620px) {
+    .field-pair {grid-template-columns: 1fr;}
+    .signup-top {flex-wrap: wrap;}
+}
+@media (prefers-reduced-motion: reduce) {
+    .signup-fields input,
+    .signup-fields select {transition: none;}
+}

@@ -1,0 +1,423 @@
+/* ── Ask SessionLock: the analyst room ────────────────────────────────
+   A calm, white workspace: header, mode switch, one message surface and
+   a docked composer. Neutral surfaces, one blue accent, colour reserved
+   for state. Scoped to .ask-shell so nothing leaks into other pages. */
+
+.ask-shell {
+    --ask-accent: #2563eb;
+    --ask-accent-ink: #1d4ed8;
+    --ask-accent-soft: #eff4ff;
+    --ask-surface: #ffffff;
+    --ask-soft: #f9fafb;
+    --ask-line: #e6e9ef;
+    --ask-line-strong: #d4dae3;
+    --ask-ink: #0b1526;
+    --ask-ink-soft: #334155;
+    --ask-muted: #64748b;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 210px);
+    min-width: 0;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.ask-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+.ask-header-copy {max-width: 72ch; min-width: 0;}
+.ask-header .eyebrow {
+    margin: 0 0 8px;
+    color: var(--ask-accent-ink);
+    font: 600 10px/1.3 Inter, system-ui, sans-serif;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.ask-header h1 {
+    margin: 0;
+    color: var(--ask-ink);
+    font: 600 clamp(28px, 3vw, 36px)/1.08 Inter, system-ui, sans-serif;
+    letter-spacing: -.04em;
+}
+.ask-header h1 em {font-style: normal; color: var(--ask-accent);}
+.ask-lede {
+    max-width: 68ch;
+    margin: 9px 0 0;
+    color: var(--ask-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.ask-header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    flex: none;
+}
+.ask-provider {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid var(--ask-line);
+    border-radius: 6px;
+    background: var(--ask-surface);
+    color: var(--ask-ink-soft);
+    font: 500 10px/1 "JetBrains Mono", monospace;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.ask-provider i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0f8a5f;
+    box-shadow: 0 0 0 3px #0f8a5f1f;
+    animation: ask-beat 2.4s ease-in-out infinite;
+}
+.ask-scope {
+    color: var(--ask-muted);
+    font: 500 10px/1.4 "JetBrains Mono", monospace;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+@keyframes ask-beat {
+    0%, 100% {box-shadow: 0 0 0 2px #0f8a5f12;}
+    50% {box-shadow: 0 0 0 5px #0f8a5f08;}
+}
+
+/* ── Mode switch ────────────────────────────────────────────────────── */
+.ask-modes {
+    display: inline-flex;
+    gap: 3px;
+    align-self: flex-start;
+    margin: 0 0 12px;
+    padding: 3px;
+    border: 1px solid var(--ask-line);
+    border-radius: 8px;
+    background: var(--ask-soft);
+}
+.ask-modes button {
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ask-muted);
+    font: 500 11.5px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+.ask-modes button:hover {color: var(--ask-ink);}
+.ask-modes button[aria-pressed="true"] {
+    border-color: var(--ask-line);
+    background: var(--ask-surface);
+    color: var(--ask-ink);
+    box-shadow: 0 1px 2px #10182814;
+}
+
+/* ── Room: thread + dock ────────────────────────────────────────────── */
+.ask-room {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 480px;
+    border: 1px solid var(--ask-line);
+    border-radius: 14px;
+    background: var(--ask-surface);
+    box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f;
+    overflow: hidden;
+    position: relative;
+}
+
+.ask-thread {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px clamp(16px, 2.6vw, 34px) 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+.ask-thread::-webkit-scrollbar {width: 10px;}
+.ask-thread::-webkit-scrollbar-thumb {background: #d7dee8; border: 3px solid #fff; border-radius: 8px;}
+
+/* ── Turns ──────────────────────────────────────────────────────────── */
+.ask-turn {display: flex; gap: 11px; align-items: flex-start; max-width: 100%;}
+.ask-turn-user {flex-direction: row-reverse; align-self: flex-end; max-width: min(76%, 640px);}
+.ask-turn-bot {align-self: flex-start; max-width: min(90%, 820px);}
+
+.ask-avatar {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+    border: 1px solid #c7d7fe;
+    border-radius: 8px;
+    background: var(--ask-accent-soft);
+    color: var(--ask-accent-ink);
+    font-size: 14px;
+    line-height: 1;
+}
+
+.ask-bubble {
+    min-width: 0;
+    color: var(--ask-ink-soft);
+    font-size: 13px;
+    line-height: 1.68;
+}
+.ask-bubble > *:first-child {margin-top: 0;}
+.ask-bubble > *:last-child {margin-bottom: 0;}
+.ask-bubble p {margin: 0 0 10px;}
+.ask-bubble strong {font-weight: 600; color: var(--ask-ink);}
+.ask-bubble em {color: var(--ask-muted); font-style: normal;}
+.ask-bubble h2 {margin: 0 0 8px; color: var(--ask-ink); font-size: 16px; letter-spacing: -.02em;}
+.ask-bubble ul {margin: 7px 0 11px; padding-left: 18px;}
+.ask-bubble li {margin: 4px 0;}
+.ask-bubble li::marker {color: var(--ask-muted);}
+.ask-bubble code {
+    padding: 1px 5px;
+    border: 1px solid var(--ask-line);
+    border-radius: 4px;
+    background: var(--ask-soft);
+    color: var(--ask-ink-soft);
+    font: 500 11.5px/1.5 "JetBrains Mono", monospace;
+}
+.ask-bubble a {color: var(--ask-accent-ink); text-underline-offset: 2px;}
+.ask-bubble pre {
+    margin: 8px 0 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--ask-line);
+    border-radius: 8px;
+    background: var(--ask-soft);
+    overflow-x: auto;
+}
+.ask-bubble pre code {border: 0; background: none; padding: 0;}
+
+.ask-name {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 0 0 7px !important;
+    color: var(--ask-ink);
+    font: 600 10px/1 Inter, system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.ask-name span {
+    color: var(--ask-muted);
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: none;
+}
+.ask-quiet {
+    margin-top: 12px !important;
+    padding-top: 11px;
+    border-top: 1px solid var(--ask-line);
+    color: var(--ask-muted);
+    font: 400 11.5px/1.6 Inter, system-ui, sans-serif;
+}
+
+.ask-turn-user .ask-bubble {
+    padding: 10px 13px;
+    border: 1px solid #c7d7fe;
+    border-radius: 12px 12px 3px 12px;
+    background: var(--ask-accent-soft);
+    color: #1e3a8a;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ── Typing indicator ───────────────────────────────────────────────── */
+.ask-typing .ask-bubble {display: flex; align-items: center; gap: 5px; padding: 7px 0;}
+.ask-typing i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ask-accent);
+    opacity: .35;
+    animation: ask-dot 1.1s ease-in-out infinite;
+}
+.ask-typing i:nth-child(2) {animation-delay: .15s;}
+.ask-typing i:nth-child(3) {animation-delay: .3s;}
+@keyframes ask-dot {
+    0%, 100% {opacity: .25; transform: translateY(0);}
+    45% {opacity: 1; transform: translateY(-3px);}
+}
+
+/* ── Dock: chips + composer ─────────────────────────────────────────── */
+.ask-dock {
+    flex: none;
+    padding: 12px clamp(14px, 2.6vw, 28px) 12px;
+    border-top: 1px solid var(--ask-line);
+    background: var(--ask-soft);
+}
+.ask-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    min-width: 0;
+}
+.ask-chips[hidden] {display: none;}
+.ask-chip {
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--ask-line);
+    border-radius: 999px;
+    background: var(--ask-surface);
+    color: var(--ask-muted);
+    font: 500 11px/1.3 Inter, system-ui, sans-serif;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.ask-chip:hover,
+.ask-chip:focus-visible {
+    border-color: #bcd0f7;
+    background: var(--ask-accent-soft);
+    color: var(--ask-accent-ink);
+    outline: none;
+}
+
+.ask-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 7px 7px 7px 12px;
+    border: 1px solid var(--ask-line-strong);
+    border-radius: 10px;
+    background: var(--ask-surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ask-composer:focus-within {
+    border-color: var(--ask-accent);
+    box-shadow: 0 0 0 3px #2563eb1f;
+}
+.ask-input {flex: 1; display: block; min-width: 0;}
+.ask-input textarea {
+    display: block;
+    width: 100%;
+    min-height: 24px;
+    max-height: 132px;
+    padding: 6px 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ask-ink);
+    font: 400 13px/1.55 Inter, system-ui, sans-serif;
+}
+.ask-input textarea::placeholder {color: #94a3b8;}
+.ask-send {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--ask-accent);
+    border-radius: 8px;
+    background: var(--ask-accent);
+    color: #fff;
+    font: 600 11.5px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.ask-send:hover {background: var(--ask-accent-ink); border-color: var(--ask-accent-ink);}
+.ask-send:disabled {opacity: .45; cursor: progress;}
+.ask-send-key {font-size: 11px; opacity: .7; letter-spacing: 0;}
+.ask-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin: 9px 2px 0;
+    color: var(--ask-muted);
+    font: 400 10.5px/1.5 Inter, system-ui, sans-serif;
+}
+.ask-clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ask-accent-ink);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.ask-clear:hover {color: #1e40af;}
+
+/* ── States ─────────────────────────────────────────────────────────── */
+.ask-thread.is-empty .ask-turn-intro {animation: none;}
+.ask-turn {animation: ask-in .3s ease-out both;}
+@keyframes ask-in {
+    from {opacity: 0; transform: translateY(5px);}
+    to {opacity: 1; transform: none;}
+}
+.ask-error .ask-bubble {
+    padding-left: 12px;
+    border-left: 2px solid #dc2626;
+    color: #b42318;
+}
+
+/* ── Code blocks ────────────────────────────────────────────────────── */
+.ask-code {
+    margin: 12px 0;
+    border: 1px solid var(--ask-line);
+    border-radius: 8px;
+    background: var(--ask-soft);
+    overflow: hidden;
+}
+.ask-code pre {max-height: 340px; margin: 0; overflow: auto; white-space: pre;}
+.ask-code button {
+    padding: 6px 10px;
+    border: 0;
+    border-top: 1px solid var(--ask-line);
+    background: var(--ask-surface);
+    color: var(--ask-accent-ink);
+    font: 500 10.5px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+}
+.ask-code button:hover {background: #f1f5f9;}
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 980px) {
+    .ask-header {flex-direction: column; align-items: flex-start; gap: 12px;}
+    .ask-header-meta {flex-direction: row; align-items: center; gap: 12px;}
+}
+@media (max-width: 760px) {
+    .ask-shell {min-height: calc(100svh - 190px);}
+    .ask-room {min-height: 420px;}
+    .ask-thread {padding: 16px 13px 10px; gap: 18px;}
+    .ask-turn-bot {max-width: 100%;}
+    .ask-turn-user {max-width: 90%;}
+    .ask-dock {padding: 10px 11px 10px;}
+    .ask-send-key {display: none;}
+    .ask-foot span:last-child {display: none;}
+}
+@media (prefers-reduced-motion: reduce) {
+    .ask-turn, .ask-provider i, .ask-typing i {animation: none;}
+}
+
+/* Screen-reader only */
+.ask-shell .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

@@ -1,0 +1,229 @@
+/* ── Instrument layer ─────────────────────────────────────────────────
+   Layout and light surfaces for the live risk instrument, telemetry stream
+   and verification screens (transfer, step-up, biometrics, service error).
+   Structural rules live here; palette comes from the shared tokens. */
+
+.console-shell .console-main > :is(.panel, .metric-grid, .telemetry-layout) {
+    animation: sl-panel-in .34s cubic-bezier(.2, .7, .3, 1) both;
+}
+@keyframes sl-panel-in {
+    from {opacity: 0; transform: translateY(5px);}
+    to {opacity: 1; transform: none;}
+}
+
+.command-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 11px 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    font: 500 10.5px/1.5 var(--mono);
+}
+.command-strip strong {color: var(--ink-soft); font-weight: 600;}
+
+.telemetry-layout {display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 18px; margin-bottom: 22px;}
+
+.risk-instrument {display: flex; align-items: center; gap: 24px; padding: 22px;}
+.risk-meter {
+    --risk: 0%;
+    height: 128px;
+    width: 128px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 9px;
+    background: conic-gradient(var(--accent) var(--risk), var(--line) 0);
+    transition: background .8s ease;
+}
+.risk-meter > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+.risk-meter strong {font: 600 27px/1 var(--sans); letter-spacing: -.03em; color: var(--ink);}
+.risk-meter small {margin-top: 6px; font: 600 8px/1 var(--sans); letter-spacing: .08em; color: var(--muted);}
+.instrument-copy {min-width: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted);}
+.instrument-copy h3 {margin-bottom: 6px; font-size: 14px; color: var(--ink);}
+.instrument-copy span {font: 500 10px/1.4 var(--mono); color: var(--accent-ink);}
+.instrument-copy p {margin: 6px 0;}
+.risk-sparkline {display: block; width: 100%; max-width: 230px; height: 44px; margin-top: 10px;}
+
+.telemetry-events {min-height: 160px; max-height: 290px; overflow: auto; padding: 4px 18px 10px;}
+.telemetry-event {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr) 58px 30px;
+    gap: 10px;
+    padding: 11px 2px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font: 500 10px/1.5 var(--mono);
+}
+.telemetry-event:first-child {border-top: 0;}
+.telemetry-event:hover {background: var(--surface-soft);}
+.telemetry-event span:first-child {color: var(--muted-light);}
+.telemetry-event span:last-child {color: var(--accent-ink);}
+
+.advisory-feed {display: grid; gap: 12px; padding: 0 20px 20px; max-height: 600px; overflow: auto;}
+.advisory {
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+}
+.advisory small {font: 600 9.5px/1.4 var(--mono); color: var(--muted);}
+.advisory h3 {margin: 8px 0; font-size: 13px; line-height: 1.6; color: var(--ink);}
+.advisory p {margin: 6px 0; font-size: 11.5px; line-height: 1.7; color: var(--muted);}
+.advisory a {font: 600 11px/1.4 var(--sans); color: var(--accent-ink);}
+.advisory details {margin: 8px 0; font-size: 10.5px; color: var(--muted);}
+.advisory summary {cursor: pointer;}
+.advisory > a {display: inline-block; margin-top: 6px;}
+
+.risk-flow {display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 18px;}
+.risk-cinema {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 380px;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+        radial-gradient(440px 240px at 50% 0%, #eff4ff, transparent 70%),
+        var(--surface);
+    text-align: center;
+}
+.risk-orbit {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 156px;
+    width: 156px;
+    margin: 16px auto 24px;
+    border: 1px solid #dbe4f3;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 14px #fff, inset 0 0 0 15px #e8eef8;
+}
+.risk-orbit::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 1px solid transparent;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: sl-scan 7s linear infinite;
+    pointer-events: none;
+}
+@keyframes sl-scan {to {transform: rotate(1turn);}}
+.risk-orbit strong {font: 600 40px/1 var(--sans); letter-spacing: -.04em; color: var(--ink);}
+.risk-cinema h2 {font-size: 19px; letter-spacing: -.02em;}
+.risk-cinema p {margin-top: 10px; font-size: 12px; line-height: 1.7; color: var(--muted);}
+
+.verification-rail {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 0 22px;
+    font: 600 9.5px/1.4 var(--mono);
+    letter-spacing: .04em;
+    color: var(--muted-light);
+}
+.verification-rail span {flex: 1; padding-bottom: 9px; border-bottom: 2px solid var(--line);}
+.verification-rail .current {color: var(--accent-ink); border-color: var(--accent);}
+
+.assessment-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ffffffeb;
+    backdrop-filter: blur(16px);
+    color: var(--ink);
+}
+.assessment-overlay h2 {font-size: 23px; letter-spacing: -.02em;}
+.assessment-overlay p {margin-top: 12px; font: 500 10.5px/1.5 var(--mono); color: var(--muted);}
+.scan-orb {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 30px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 40px #2563eb14;
+    animation: sl-scan 1.6s linear infinite;
+}
+
+.forensic-table details {max-width: 520px; font-size: 11px;}
+.forensic-table summary {cursor: pointer;}
+.forensic-table pre {
+    margin-top: 8px;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface-soft);
+    color: var(--ink-soft);
+    font: 500 10.5px/1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.biometric-stage {padding: 24px;}
+.biometric-stage textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--ink);
+    line-height: 1.8;
+    resize: vertical;
+}
+.waveform {
+    width: 100%;
+    height: 124px;
+    margin: 18px 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-soft);
+}
+.enrollment-controls {display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;}
+.consent-line {display: flex; gap: 10px; margin: 16px 0; color: var(--muted); font-size: 11.5px; line-height: 1.8;}
+.consent-line input {accent-color: var(--accent);}
+.status-text {padding: 13px 0; color: var(--muted); font: 500 10.5px/1.8 var(--mono);}
+
+.live-label {font: 600 9px/1 var(--sans); letter-spacing: .08em; color: var(--green);}
+.live-label.offline {color: var(--amber);}
+
+@media (max-width: 1000px) {
+    .telemetry-layout,
+    .risk-flow {grid-template-columns: minmax(0, 1fr);}
+    .risk-cinema {min-height: 300px;}
+}
+@media (max-width: 760px) {
+    .command-strip {flex-wrap: wrap; font-size: 9.5px;}
+    .risk-instrument {padding: 18px; gap: 18px;}
+    .risk-meter {width: 108px; height: 108px;}
+    .risk-orbit {width: 132px; height: 132px;}
+    .risk-orbit strong {font-size: 34px;}
+    .telemetry-event {grid-template-columns: 58px minmax(0, 1fr) 52px; gap: 7px; font-size: 9px;}
+    .telemetry-event span:last-child {display: none;}
+    .risk-cinema {padding: 22px;}
+}
+@media (prefers-reduced-motion: reduce) {
+    .console-shell .console-main > :is(.panel, .metric-grid, .telemetry-layout) {animation: none;}
+    .scan-orb {animation: none; border-color: var(--accent);}
+    .risk-orbit::after {animation: none; opacity: .4;}
+}

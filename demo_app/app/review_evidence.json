@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "model_version": "3.1.0",
+  "human": {
+    "source": "https://www.cs.cmu.edu/~keystroke/",
+    "source_sha256": "b11d23538b1865fa6ecf4e8b78567caa312e9c1027604bb022fcc6ad7eaa7a33",
+    "participants": 51,
+    "recordings": 20400,
+    "development_participants": 20,
+    "holdout_participants": 31,
+    "genuine_windows": 1860,
+    "impostor_windows": 1860,
+    "auc": 0.7291,
+    "default": {
+      "drift_cutoff": 0.6,
+      "genuine_flag_rate": 0.0,
+      "genuine_flag_interval": null,
+      "impostor_flag_rate": 0.0,
+      "impostor_flag_interval": null
+    },
+    "experimental": {
+      "drift_cutoff": 0.13,
+      "genuine_flag_rate": 0.093,
+      "genuine_flag_interval": [
+        0.0478,
+        0.1495
+      ],
+      "impostor_flag_rate": 0.4495,
+      "impostor_flag_interval": [
+        0.3177,
+        0.5801
+      ]
+    }
+  },
+  "policy": {
+    "thresholds": {
+      "step_up": 0.4,
+      "restrict": 0.6,
+      "pause": 0.75,
+      "revoke": 0.95,
+      "model": 0.85
+    },
+    "matched": {
+      "rows": 3200,
+      "benign": 1200,
+      "attack": 2000,
+      "modes": [
+        {
+          "label": "Signal rules and scores",
+          "benign_intervention_rate": 0.4117,
+          "attack_intervention_rate": 0.799,
+          "benign_revoke_rate": 0.0017
+        },
+        {
+          "label": "Combined scoring",
+          "benign_intervention_rate": 0.4533,
+          "attack_intervention_rate": 0.968,
+          "benign_revoke_rate": 0.0017
+        },
+        {
+          "label": "Combined with model step-up",
+          "benign_intervention_rate": 0.4533,
+          "attack_intervention_rate": 0.9745,
+          "benign_revoke_rate": 0.0017
+        }
+      ]
+    },
+    "shifted": {
+      "rows": 1600,
+      "benign": 800,
+      "attack": 800,
+      "modes": [
+        {
+          "label": "Signal rules and scores",
+          "benign_intervention_rate": 0.71,
+          "attack_intervention_rate": 0.4863,
+          "benign_revoke_rate": 0.0288
+        },
+        {
+          "label": "Combined scoring",
+          "benign_intervention_rate": 0.8337,
+          "attack_intervention_rate": 0.905,
+          "benign_revoke_rate": 0.0288
+        },
+        {
+          "label": "Combined with model step-up",
+          "benign_intervention_rate": 0.8337,
+          "attack_intervention_rate": 0.905,
+          "benign_revoke_rate": 0.0288
+        }
+      ]
+    }
+  }
+}

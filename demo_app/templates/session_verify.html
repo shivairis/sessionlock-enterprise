@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Verify your session · SessionLock{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset_url('security-review.css') }}">{% endblock %}
+{% block content %}
+<main class="enrollment-page review-auth">
+<a href="/login" class="product-brand"><img class="brand-mark" src="{{ asset_url('brand.svg') }}" alt="">SessionLock</a>
+<section class="enrollment-card">
+  <h1>{{ 'Session paused' if session_state in ['paused','held'] else 'Verify your session' }}</h1>
+  {% if session_state == 'held' %}
+  <p class="page-description">A workspace administrator placed this session on hold. Contact them to release it before you verify.</p>
+  <a href="/login">Return to sign-in</a>
+  {% else %}
+  {% if evidence %}<div class="review-evidence"><strong>{{ evidence.details.rule|replace('_',' ')|capitalize if evidence.details.rule else 'Session context changed' }}</strong><span>{{ evidence.details.changes|default([])|join(' · ') or 'Policy threshold reached' }} · {{ evidence.risk_score }}/100 risk</span>{% if evidence.details.source == 'inspection_demo' %}<small>Simulated signal · active session enforcement</small>{% endif %}</div>{% endif %}
+  {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="review-passkey" data-passkey-ui data-passkey-origin="{{ passkey_origin }}">
+    {% if has_passkey %}
+    <button class="btn-secondary" type="button" data-passkey-recover>Verify with a passkey</button>
+    {% else %}
+    <button class="btn-secondary" type="button" disabled>Passkey verification · enrollment required</button>
+    <p class="auth-help">Verify with your authenticator code, then enroll a passkey from the Passkeys page.</p>
+    {% endif %}
+    <p class="auth-help" data-passkey-status aria-live="polite"></p>
+  </div>
+  <form action="/session/verify" method="post">
+    {% if session_state == 'paused' %}<label class="auth-label">Password<input type="password" name="password" autocomplete="current-password" class="input-field" required></label>{% endif %}
+    <label class="auth-label">Authenticator code<input name="code" class="input-field" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label>
+    <button class="btn-primary">Verify and continue →</button>
+  </form>
+  <form class="review-cancel" action="/session/verify/cancel" method="post">
+    <input type="hidden" name="expected_count" value="{{ cancellations }}">
+    <button type="submit" class="btn-secondary">Cancel verification</button>
+    <p class="auth-help">{{ cancellations }} of 3 cancellations. The third ends this session.</p>
+  </form>
+  {% endif %}
+</section>
+</main>
+{% if has_passkey and session_state != 'held' %}<script src="{{ asset_url('passkeys.js') }}" defer></script>{% endif %}
+{% endblock %}

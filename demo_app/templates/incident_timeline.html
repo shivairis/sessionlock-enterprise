@@ -1,0 +1,9 @@
+{% extends 'shell.html' %}
+{% block breadcrumb %}Incident evidence{% endblock %}
+{% block workspace %}
+<div class="page-heading"><div><h1>{{ case.title }}</h1><p class="page-description">{{ case.severity|capitalize }} · {{ case.status|capitalize }} · {{ case.assignee }}</p></div><div class="heading-actions"><a class="btn-secondary" href="/incidents">Incident board</a><a class="btn-primary" href="/incidents/{{ case.id }}/evidence">Export evidence JSON ↓</a></div></div>
+<section class="panel"><div class="panel-heading"><h2>Evidence timeline</h2>{% if replay_id %}<a href="/enforcement?run={{ replay_id }}">Open replay ↗</a>{% elif case.session_id %}<a href="/sessions/{{ case.session_id }}">Open session ↗</a>{% endif %}</div><div class="event-feed">
+{% for event in events %}<div class="feed-item"><details style="width:100%;min-width:0"><summary>{{ event.created_at|strftime }} · {{ event.action|replace('_',' ') }} · {{ event.decision or 'recorded' }}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ event.details|tojson(indent=2) }}
+Audit hash: {{ event.current_hash }}</pre></details></div>{% else %}<p class="empty-state">This case has no recorded evidence yet.</p>{% endfor %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+instance/*.log
+
+# Database
+*.sqlite3
+*.db
+instance/*.sqlite3*
+instance/*.db
+
+# Data
+data/*.parquet
+data/*.csv
+
+# Results
+results/
+paper/figures/
+paper/tables/
+
+# Docker
+.docker/
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# MinIO
+minio_data/
+
+# IDE specific
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+*.pyc
+*.pyo
+*.pyd
+# Optional local language model runtime and weights
+work/local-chat/
+work/benchmark/
+
+# Local work artifacts
+work/

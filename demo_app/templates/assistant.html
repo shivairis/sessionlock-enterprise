@@ -1,0 +1,72 @@
+{% extends 'shell.html' %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset_url('assistant.css') }}">
+{% endblock %}
+{% block breadcrumb %}Ask SessionLock{% endblock %}
+{% block workspace %}
+<div class="ask-shell" data-assistant data-provider="{{ provider }}" data-model="{{ general_model or '' }}" data-session="{{ request.state.session.id }}" data-initial-mode="{{ initial_mode }}">
+
+  <header class="ask-header">
+    <div class="ask-header-copy">
+      
+      <h1>Ask <em>SessionLock</em></h1>
+      <p class="ask-lede">Ask a question, solve a problem, or investigate activity in your workspace.</p>
+    </div>
+    <div class="ask-header-meta">
+      <span class="ask-provider"><i aria-hidden="true"></i><span data-model-label>{{ (general_model or 'Model unavailable') if initial_mode == 'general' else provider }}</span></span>
+      <span class="ask-scope">{{ facts.workspace }} · {{ facts.viewer_role | capitalize }}</span>
+    </div>
+  </header>
+
+  <div class="ask-modes" role="group" aria-label="Chat mode">
+    <button type="button" data-chat-mode="general" aria-pressed="{{ 'true' if initial_mode == 'general' else 'false' }}">General Chat</button>
+    <button type="button" data-chat-mode="workspace" aria-pressed="{{ 'true' if initial_mode == 'workspace' else 'false' }}">Workspace Analyst</button>
+  </div>
+  <div class="ask-room" role="region" aria-label="Conversation">
+    <div class="ask-thread" data-thread aria-live="polite">
+
+      <article class="ask-turn ask-turn-bot ask-turn-intro" data-intro {% if initial_mode != 'workspace' %}hidden{% endif %}>
+        <div class="ask-avatar" aria-hidden="true">⌁</div>
+        <div class="ask-bubble">
+          <p class="ask-name">SessionLock <span>analyst</span></p>
+          <p>Right now: <strong>{{ facts.active_sessions }} active session{{ '' if facts.active_sessions == 1 else 's' }}</strong>, <strong>{{ facts.elevated_sessions | length }} elevated</strong>, <strong>{{ facts.incidents.open }} open incident{{ '' if facts.incidents.open == 1 else 's' }}</strong> across <strong>{{ facts.connected_websites | length }} connected website{{ '' if facts.connected_websites | length == 1 else 's' }}</strong>.</p>
+          <p class="ask-quiet">{{ facts.policy }}. Ask what changed, what raised risk, or what to investigate first.</p>
+        </div>
+      </article>
+
+      <article class="ask-turn ask-turn-bot ask-turn-intro" data-general-intro {% if initial_mode != 'general' %}hidden{% endif %}>
+        <div class="ask-avatar" aria-hidden="true">⌁</div>
+        <div class="ask-bubble"><p class="ask-name">SessionLock <span>AI</span></p><h2>What are we figuring out?</h2><p>Say hi, ask something you’re curious about, or paste code you want help with.</p></div>
+      </article>
+    </div>
+
+    <div class="ask-dock">
+      <div class="ask-chips" data-chips {% if initial_mode != 'workspace' %}hidden{% endif %}>
+        {% for suggestion in suggestions %}
+        <button type="button" class="ask-chip" data-suggestion="{{ suggestion }}">{{ suggestion }}</button>
+        {% endfor %}
+      </div>
+      <div class="ask-chips" data-general-chips {% if initial_mode != 'general' %}hidden{% endif %}>
+        <button type="button" class="ask-chip" data-suggestion="Hi!">Say hello</button>
+        <button type="button" class="ask-chip" data-suggestion="Write a Python function that validates a URL scheme and give two tests.">Write code</button>
+        <button type="button" class="ask-chip" data-suggestion="Explain how to debug an intermittent HTTP 500 and give a concrete checklist.">Debug an error</button>
+        <button type="button" class="ask-chip" data-suggestion="{{ 'diff calc.py\ndef add(a, b):\n    return a - b\n=== AFTER ===\ndef add(a, b):\n    return a + b' }}">Draft a patch</button>
+        <button type="button" class="ask-chip" data-suggestion="decode base64 U2Vzc2lvbkxvY2s=">Decode Base64</button>
+      </div>
+      <form class="ask-composer" data-composer autocomplete="off">
+        <label class="ask-input">
+          <span class="sr-only" data-input-label>Ask the workspace analyst</span>
+          <textarea data-input name="message" rows="1" maxlength="2000" placeholder="Ask about risk, incidents, sessions, policy…" required></textarea>
+        </label>
+        <button type="submit" class="ask-send" data-send aria-label="Send question">
+          <span data-send-label>Ask</span>
+          <span class="ask-send-key" aria-hidden="true">⏎</span>
+        </button>
+        <button type="button" class="btn-secondary" data-stop hidden>Stop</button>
+      </form>
+      <p class="ask-foot"><span data-stat>Reading workspace records</span><span>Enter to send · Shift+Enter for a new line · <button type="button" class="ask-clear" data-clear>New chat</button></span></p>
+    </div>
+  </div>
+</div>
+<script src="{{ asset_url('assistant.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,28 @@
+<div class="ask-bot" data-ask-bot data-session="{{ request.state.session.id }}">
+  <button type="button" class="ask-bot-launcher" data-ask-bot-open aria-expanded="false" aria-controls="ask-bot-panel" title="Ask the workspace analyst">
+    <span class="ask-bot-badge" aria-hidden="true">✷</span>
+    <span>Workspace analyst</span>
+    <span class="ask-bot-live" aria-hidden="true"></span>
+  </button>
+  <section class="ask-bot-panel" id="ask-bot-panel" data-ask-bot-panel hidden aria-label="Ask SessionLock">
+    <header class="ask-bot-head">
+      <span class="ask-bot-avatar" aria-hidden="true">✷</span>
+      <div class="ask-bot-id"><strong>SessionLock</strong><small data-ask-bot-provider>workspace analyst</small></div>
+      <div class="ask-bot-actions">
+        <button type="button" data-ask-bot-clear aria-label="Start a new chat" title="New chat">↻</button>
+        <button type="button" data-ask-bot-close aria-label="Close chat" title="Close">✕</button>
+      </div>
+    </header>
+    <div class="ask-bot-thread" data-ask-bot-thread role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="ask-bot-chips" data-ask-bot-chips></div>
+    <form class="ask-bot-form" data-ask-bot-form autocomplete="off">
+      <label class="ask-bot-input">
+        <span class="ask-bot-sr">Ask the workspace analyst</span>
+        <textarea data-ask-bot-input rows="1" maxlength="2000" placeholder="Ask about risk, or any security topic…" required></textarea>
+      </label>
+      <button type="submit" class="ask-bot-send" data-ask-bot-send aria-label="Send question">→</button>
+    </form>
+    <p class="ask-bot-foot"><span data-ask-bot-stat>Workspace questions</span><a href="/assistant">Open General Chat ↗</a></p>
+  </section>
+</div>
+<script src="{{ asset_url('assistant-widget.js') }}" defer></script>

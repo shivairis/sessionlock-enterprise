@@ -1,0 +1,16 @@
+{% extends 'shell.html' %}
+{% block workspace %}
+<main class="max-w-xl mx-auto p-6"><a href="/admin" class="btn-secondary">Back to Admin</a><div class="card mt-6">
+{% if created_email %}
+<h1 class="text-2xl font-bold">Account created</h1><p>{{ created_email }}</p>
+<p>Enroll the account in an authenticator before signing in. Keep this setup key private.</p>
+<img src="data:image/png;base64,{{ qr_code }}" alt="Authenticator enrollment QR code"><p class="font-mono">{{ totp_secret }}</p>
+{% else %}
+<h1 class="text-2xl font-bold mb-6">Add user</h1><form method="post" action="/admin/users/new" class="space-y-5">
+<label class="block">Full name<input class="input-field" name="full_name" required maxlength="255"></label>
+<label class="block">Email<input class="input-field" name="email" type="email" required></label>
+<label class="block">Initial password<input class="input-field" name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+<label class="block">Role<select class="input-field" name="role">{% for role in Role %}<option value="{{ role.value }}" {% if role == Role.OPERATOR %}selected{% endif %}>{{ role.value }}</option>{% endfor %}</select></label>
+<button type="submit" class="btn-primary">Create account</button></form>
+{% endif %}</div></main>
+{% endblock %}

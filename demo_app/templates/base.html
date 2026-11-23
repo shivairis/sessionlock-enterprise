@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<script>document.documentElement.classList.add("js");</script>
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="{{ asset_url('brand.svg') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SessionLock — Continuous Authentication{% endblock %}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset_url('app.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('console.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('experience.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('pulse.css') }}">
+    <script src="{{ asset_url('pulse.js') }}" defer></script>
+    {% block head %}{% endblock %}
+    <link rel="stylesheet" href="{{ asset_url('editorial.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('assistant-widget.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('atelier.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('auth.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('precision.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('signature.css') }}">
+</head>
+<body class="min-h-screen bg-grid noise-bg" data-page="{{ (request.url.path.strip('/').split('/')[0] or 'overview') }}" x-data="{ sidebarOpen: false, notifications: [] }" @keydown.escape.window="sidebarOpen = false">
+
+
+    
+    {% if user and user.role.value in ['admin', 'analyst', 'operator', 'auditor'] and request.url.path != '/assistant' %}{% include '_assistant_widget.html' %}{% endif %}
+    {% block content %}{% endblock %}
+    <script src="{{ asset_url('atelier.js') }}" defer></script>
+    
+    <!-- Global Notification System -->
+    <div x-data="notificationSystem()" class="fixed top-6 right-6 z-50 flex flex-col gap-3" id="notifications"></div>
+    
+    <script>
+        // ========== GLOBAL STATE & UTILITIES ==========
+        const SessionLock = {
+            apiBase: 'http://localhost:8000',
+            sessionId: null,
+            user: null,
+            riskScore: null,
+            biometricBuffer: { keystroke: [], mouse: [], touch: [] },
+            lastKeystrokeTime: 0,
+            ws: null,
+            reconnectAttempts: 0,
+            
+            init() {
+                {% if user %}
+                this.sessionId = {{ request.state.session.id | tojson }};
+                {% if request.state.biometric_enabled | default(false) %}this.startBiometricCollection();{% endif %}
+                {% endif %}
+                this.setupEventListeners();
+            },
+            
+            generateSessionId() { return 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 9); },
+            getCookie(name) { const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)'); return v ? v.pop() : null; },
+            setCookie(name, value, days) { const d = new Date(); d.setTime(d.getTime() + days*24*60*60*1000); document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/;SameSite=Lax`; },
+            
+            // ========== BIOMETRIC COLLECTION ==========
+            startBiometricCollection() {
+                const pressed = new Map();
+                let lastRelease = null;
+                document.addEventListener('keydown', (e) => {
+                    if (e.repeat || e.ctrlKey || e.metaKey || e.target.matches('input[type=password], input[name=code], input[name=totp_code], input[name=passkey_code], input[autocomplete=one-time-code]')) return;
+                    const now = performance.now();
+                    pressed.set(e.code, {time:now, flight:lastRelease===null?0:Math.max(0,now-lastRelease)});
+                });
+                document.addEventListener('keyup', (e) => {
+                    const entry = pressed.get(e.code);
+                    if (!entry) return;
+                    const now=performance.now();
+                    this.biometricBuffer.keystroke.push({dwell:now-entry.time,flight:entry.flight,timestamp:now});
+                    this.biometricBuffer.keystroke=this.biometricBuffer.keystroke.slice(-200);
+                    pressed.delete(e.code);lastRelease=now;
+                });
+
+                let lastMouseTime = 0;
+                let lastMousePos = { x: 0, y: 0 };
+                document.addEventListener('mousemove', (e) => {
+                    const now = performance.now();
+                    const dist = Math.hypot(e.clientX - lastMousePos.x, e.clientY - lastMousePos.y);
+                    const time = now - lastMouseTime;
+                    if (time > 0) {
+                        this.biometricBuffer.mouse.push({
+                            x: e.clientX, y: e.clientY,
+                            velocity: dist / time * 1000,
+                            acceleration: time > 16 ? (dist / time * 1000) / time * 1000 : 0,
+                            timestamp: now
+                        });
+                    }
+                    lastMouseTime = now;
+                    lastMousePos = { x: e.clientX, y: e.clientY };
+                    if (this.biometricBuffer.mouse.length > 200) this.biometricBuffer.mouse.shift();
+                });
+                
+                document.addEventListener('touchstart', (e) => {
+                    this.biometricBuffer.touch.push({
+                        pressure: e.touches[0].force || 0.5,
+                        radiusX: e.touches[0].radiusX || 1,
+                        radiusY: e.touches[0].radiusY || 1,
+                        timestamp: performance.now()
+                    });
+                });
+                
+                // Flush every 3 seconds
+                setInterval(() => this.flushBiometrics(), 3000);
+            },
+            
+            async flushBiometrics() {
+                const { keystroke, mouse, touch } = this.biometricBuffer;
+                if (keystroke.length < 3 && mouse.length < 3 && touch.length < 3) return;
+                
+                const dwellTimes = keystroke.map(k => k.dwell).filter(d => d > 10 && d < 1000);
+                const flightTimes = keystroke.map(k => k.flight).filter(f => f > 10 && f < 1000);
+                const velocities = mouse.map(m => m.velocity).filter(v => v > 0 && v < 5000);
+                const pressures = touch.map(t => t.pressure).filter(p => p > 0);
+                
+                try {
+                    const resp = await fetch('/api/biometrics', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            keystroke_features: { 
+                                dwell_times: dwellTimes, 
+                                flight_times: flightTimes,
+                                dwell_mean: dwellTimes.reduce((a,b)=>a+b,0)/dwellTimes.length || 0,
+                                flight_mean: flightTimes.reduce((a,b)=>a+b,0)/flightTimes.length || 0
+                            },
+                            mouse_features: { 
+                                velocities: velocities,
+                                velocity_mean: velocities.reduce((a,b)=>a+b,0)/velocities.length || 0
+                            },
+                            touch_features: { 
+                                pressures: pressures,
+                                pressure_mean: pressures.reduce((a,b)=>a+b,0)/pressures.length || 0
+                            }
+                        })
+                    });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        this.riskScore = data.risk_score;
+                        this.emit('biometric-update', data);
+                    }
+                } catch (e) { console.debug('Biometrics flush failed'); }
+                
+                this.biometricBuffer = { keystroke: [], mouse: [], touch: [] };
+            },
+            
+            // ========== EVENT SYSTEM ==========
+            emit(event, data) { window.dispatchEvent(new CustomEvent('sessionlock:' + event, { detail: data })); },
+            on(event, handler) { window.addEventListener('sessionlock:' + event, (e) => handler(e.detail)); },
+            
+            setupEventListeners() {
+                // Auto-refresh risk on navigation
+                window.addEventListener('beforeunload', () => this.flushBiometrics());
+            }
+        };
+        
+        // ========== NOTIFICATION SYSTEM ==========
+        function notificationSystem() {
+            return {
+                notifications: [],
+                show(message, type = 'info', duration = 5000) {
+                    const id = Date.now();
+                    const icons = {
+                        info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                        success: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                        warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
+                        error: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                        threat: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
+                    };
+                    const colors = {
+                        info: 'border-cyan-500/50 bg-slate-900/80',
+                        success: 'border-emerald-500/50 bg-slate-900/80',
+                        warning: 'border-amber-500/50 bg-slate-900/80',
+                        error: 'border-rose-500/50 bg-slate-900/80',
+                        threat: 'border-red-500/50 bg-red-900/30 animate-glow-pulse'
+                    };
+                    
+                    const notif = document.createElement('div');
+                    notif.id = `notif-${id}`;
+                    notif.className = `glass-strong border-l-4 ${colors[type]} rounded-xl p-4 shadow-2xl flex items-start gap-3 min-w-[320px] max-w-md transform transition-all duration-500 animate-slide-in`;
+                    notif.style.animation = 'slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                    notif.innerHTML = `
+                        <div class="flex-shrink-0 text-${type === 'threat' ? 'red' : type === 'error' ? 'rose' : type === 'success' ? 'emerald' : type === 'warning' ? 'amber' : 'cyan'}-400 mt-0.5">${icons[type]}</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-slate-100 font-medium text-sm">${message}</p>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="flex-shrink-0 text-slate-500 hover:text-slate-200 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    `;
+                    this.notifications.push(notif);
+                    document.getElementById('notifications').appendChild(notif);
+                    
+                    setTimeout(() => this.dismiss(id), duration);
+                    return id;
+                },
+                dismiss(id) {
+                    const el = document.getElementById(`notif-${id}`);
+                    if (el) {
+                        el.style.animation = 'slideOut 0.3s ease-in forwards';
+                        setTimeout(() => el.remove(), 300);
+                    }
+                },
+                threat(message) { return this.show(message, 'threat', 10000); },
+                success(message) { return this.show(message, 'success'); },
+                warning(message) { return this.show(message, 'warning'); },
+                error(message) { return this.show(message, 'error'); }
+            };
+        }
+        
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn { from { opacity: 0; transform: translateX(100px) scale(0.95); } to { opacity: 1; transform: translateX(0) scale(1); } }
+            @keyframes slideOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100px) scale(0.95); } }
+        `;
+        document.head.appendChild(style);
+        
+        document.addEventListener('DOMContentLoaded', () => SessionLock.init());
+    </script>
+    <script src="{{ asset_url('experience.js') }}" defer></script>
+    <script src="{{ asset_url('languages.js') }}" defer></script>
+    <script src="{{ asset_url('signature.js') }}" defer></script>
+    <script src="{{ asset_url('ambient-field.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

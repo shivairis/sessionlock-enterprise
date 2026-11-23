@@ -1,0 +1,202 @@
+/* ── Pulse: the living layer of the console ───────────────────────────
+   A thin band under the topbar that gives every page its own voice:
+   a rotating wry insight, an interaction heartbeat, a live clock and a
+   page-specific accent. Decorative by design; content comes from pulse.js. */
+
+.pulse-rail {
+    --pulse-accent: #96620c;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 38px;
+    padding: 0 36px;
+    border-bottom: 1px solid var(--line);
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--pulse-accent) 7%, transparent), transparent 42%),
+        var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    overflow: hidden;
+}
+.pulse-rail::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, var(--pulse-accent), transparent);
+    opacity: .5;
+    animation: pulse-rail-sweep 11s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes pulse-rail-sweep {
+    0%, 100% {transform: translateX(-40%); opacity: 0;}
+    12% {opacity: .55;}
+    50% {transform: translateX(240%); opacity: .45;}
+    62%, 99% {opacity: 0;}
+}
+
+/* Interaction heartbeat */
+.pulse-rail-signal {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 15px;
+    width: 21px;
+    flex: none;
+}
+.pulse-rail-signal i {
+    flex: 1;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--pulse-accent);
+    opacity: .55;
+    transform: scaleY(.22);
+    transform-origin: bottom;
+    transition: transform .18s ease-out, opacity .3s ease;
+}
+.pulse-rail-signal i:nth-child(3) {opacity: .9;}
+
+.pulse-rail-quote {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: italic 400 12.5px/1 Georgia, "Times New Roman", serif;
+    letter-spacing: .01em;
+    color: #4d4334;
+    opacity: 1;
+    transition: opacity .25s ease, transform .25s ease;
+}
+.pulse-rail-quote::before {
+    content: "“";
+    color: var(--pulse-accent);
+    font-size: 15px;
+    margin-right: 1px;
+}
+.pulse-rail-quote::after {
+    content: "”";
+    color: var(--pulse-accent);
+    font-size: 15px;
+    margin-left: 1px;
+}
+.pulse-rail.is-swapping .pulse-rail-quote {opacity: 0; transform: translateY(4px);}
+
+.pulse-rail-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+    font: 10px/1 "JetBrains Mono", monospace;
+    letter-spacing: .06em;
+    color: var(--muted);
+}
+.pulse-rail-state {display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; font-size: 9px;}
+.pulse-rail-state i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #257057;
+    box-shadow: 0 0 0 3px #2570571f;
+    animation: pulse-rail-beat 2.4s ease-in-out infinite;
+}
+@keyframes pulse-rail-beat {
+    0%, 100% {box-shadow: 0 0 0 2px #25705712;}
+    50% {box-shadow: 0 0 0 5px #25705708;}
+}
+[data-pulse-clock] {color: var(--ink); font-weight: 500;}
+.pulse-rail-next {
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, transform .35s ease;
+}
+.pulse-rail-next:hover {color: var(--pulse-accent); border-color: var(--pulse-accent); transform: rotate(90deg);}
+
+/* Page arrival: one calm fade, no bouncing */
+.console-main {animation: pulse-page-in .45s ease-out both;}
+@keyframes pulse-page-in {
+    from {opacity: 0; transform: translateY(6px);}
+    to {opacity: 1; transform: none;}
+}
+
+/* A hairline accent for the active page, drawn from its own colour */
+.console-link.selected > span {color: var(--_link-accent, inherit);}
+
+@media (max-width: 1100px) {
+    .pulse-rail {padding: 0 24px; gap: 10px;}
+    .pulse-rail-quote {font-size: 11.5px;}
+}
+@media (max-width: 760px) {
+    .pulse-rail {padding: 0 16px; min-height: 34px;}
+    .pulse-rail-meta {gap: 9px;}
+    [data-pulse-clock], .pulse-rail-state {display: none;}
+    .pulse-rail-quote {white-space: normal; line-height: 1.35; max-height: 2.7em; font-size: 11.5px;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pulse-rail::after, .pulse-rail-state i {animation: none;}
+    .pulse-rail-quote, .pulse-rail.is-swapping .pulse-rail-quote {transition: none; opacity: 1; transform: none;}
+    .console-main {animation: none;}
+    .pulse-rail-signal i {transition: none;}
+}
+
+/* ── Dashboard live line ────────────────────────────────────────────── */
+.overview-now {
+    display: flex !important;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px !important;
+    color: var(--muted) !important;
+    font: 10px/1.4 "JetBrains Mono", monospace;
+    letter-spacing: .04em;
+    transition: opacity .25s ease;
+}
+.overview-now.is-swapping {opacity: 0;}
+.overview-now i {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: #257057;
+    box-shadow: 0 0 0 3px #2570571f;
+    animation: pulse-rail-beat 2.4s ease-in-out infinite;
+}
+.overview-now b {font-weight: 500; color: #4d4334;}
+
+/* Slow radar sweep across the orbit; the session is always being read. */
+.overview-orbit::after {
+    animation: pulse-orbit-node 8s ease-in-out infinite !important;
+}
+.overview-orbit {--pulse-orbit: 1;}
+.overview-orbit .pulse-sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 72%, #a98b4a33 82%, transparent 93%);
+    -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%);
+    mask: radial-gradient(circle, transparent 30%, #000 32%);
+    animation: pulse-orbit-sweep 9s linear infinite;
+    pointer-events: none;
+}
+@keyframes pulse-orbit-sweep {to {transform: rotate(1turn);}}
+@keyframes pulse-orbit-node {
+    0%, 100% {opacity: .55; transform: none;}
+    50% {opacity: 1; transform: scale(1.15);}
+}
+@media (prefers-reduced-motion: reduce) {
+    .overview-now i, .overview-orbit .pulse-sweep {animation: none;}
+    .overview-now {transition: none;}
+}
