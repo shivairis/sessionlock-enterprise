@@ -53,4 +53,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 
 # Default command - run demo app console (has integration endpoints)
 WORKDIR /app/demo_app
-CMD python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+CMD python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips "*"
