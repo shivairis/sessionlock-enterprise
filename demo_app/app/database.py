@@ -138,16 +138,18 @@ def seed_demo_data():
             ("operator@demo.com", "operator123", "SOC Operator", Role.OPERATOR, True),
         ]
         
+        seed_totp = os.getenv("DEMO_SEED_TOTP_SECRET", "").strip()
+        seed_password = os.getenv("DEMO_SEED_PASSWORD", "").strip()
         for email, pwd, name, role, totp_enabled in users_data:
             from app.security import get_password_hash, generate_totp_secret
             user = User(
                 id=str(uuid.uuid4()),
                 email=email,
-                hashed_password=get_password_hash(pwd),
+                hashed_password=get_password_hash(seed_password or pwd),
                 full_name=name,
                 role=role,
                 tenant_id=tenant_id,
-                totp_secret=generate_totp_secret() if totp_enabled else None,
+                totp_secret=(seed_totp or generate_totp_secret()) if totp_enabled else None,
                 totp_enabled=totp_enabled,
                 is_active=True
             )
