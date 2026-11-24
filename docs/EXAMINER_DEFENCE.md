@@ -102,45 +102,42 @@ so. We never present simulated reputation as live intelligence.”
 
 ---
 
-## 5. “Your demo dies if the laptop sleeps or the tunnel rotates.”
+## 5. “Your demo dies if the laptop sleeps or a tunnel rotates.”
 
-**Answer.** Five mitigations, each testable:
+**Answer.** Neither a laptop nor a tunnel is in the request path. Both
+applications are deployed independently on Render:
 
-1. Meridian session state is written to SQLite after every request
-   (`DurableSessions`), so a restart no longer signs everyone out.
-2. The tunnel is supervised by a **launchd** agent
-   (`~/Library/LaunchAgents/com.sessionlock.meridian-tunnel.plist`). That
-   guarantees exactly one instance, restarts it after sleep or crash, and stops
-   two copies from fighting over the tunnel — the earlier cause of URL churn.
-3. The public address is republished to a small public feed, and the portal
-   resolves it at runtime. A tunnel restart therefore needs **no redeploy**;
-   measured recovery: tunnel killed → new address published → portal followed
-   it, with no deployment.
-4. `/healthz` on Meridian reports console reachability, the address source and
-   the deployed commit, without secrets.
-5. Login **fails closed with an explicit message** instead of looping between
+1. SessionLock runs at `https://sessionlock-enterprise.onrender.com`.
+2. Meridian runs at `https://meridian-portal-hgnz.onrender.com` and calls the
+   SessionLock service directly over HTTPS.
+3. Meridian session state is written to SQLite after every request
+   (`DurableSessions`), so a restart does not silently sign everyone out.
+4. The SessionLock container runs the private risk API and the console
+   together, so there is no second service to keep alive.
+5. `/healthz` on Meridian reports console reachability, the configuration
+   source and the deployed commit, without secrets.
+6. Login **fails closed with an explicit message** instead of looping between
    `/login` and `/app` when the engine is unreachable.
 
-**If pressed:** “the tunnel is a demo convenience, not the architecture. The
-contract is server-to-server and `scripts/conformance_check.py` proves it
-against any host — it passes 9/9 through this tunnel today.”
+**If pressed:** “the contract is server-to-server and
+`scripts/conformance_check.py` proves it against any host. Point Meridian at a
+different console by changing one environment variable; no code changes are
+required.”
 
 ---
 
 ## 6. “There are secrets in the repository.”
 
-**Answer.** The repository is **private**, and the only credential is one demo
-tenant's server-to-server key. It is there so the hosted demo can be
-reproduced without dashboard access. The application supports the production
-path: configuration is read from `MERIDIAN_ENV_FILE`, then
-`/etc/secrets/meridian.env` (a platform secret file), then the bundled file —
-only the last is a demo convenience. No third-party API keys, no customer data
-and no production credentials are stored anywhere in the repository.
+**Answer.** No credentials are tracked. The portal reads configuration from
+platform environment variables; `.env` is a local-only fallback and is ignored
+by Git. The integration key is a single demo tenant's server-to-server
+credential, configured in the Render dashboard. No third-party API keys, no
+customer data and no production credentials are stored in the repository.
 
-**If pressed:** “rotate the key in the console and every session it created is
-invalidated immediately; the portal fails closed rather than continuing on a
-stale credential. In production the key lives in the platform secret file, and
-that path is already implemented and documented in `SECURITY.md`.”
+**If pressed:** “rotate the key, update the two Render services, and every
+session it created is invalidated immediately; the portal fails closed rather
+than continuing on a stale credential. This is documented in
+`meridian-portal/SECURITY.md`.”
 
 **Do not claim** the repo never contained a key: git history does. Say the
 repository is private, the key is tenant-scoped, rotation invalidates it, and

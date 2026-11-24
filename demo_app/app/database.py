@@ -28,6 +28,53 @@ def init_db():
     migrate_private_credentials()
     migrate_connected_websites()
     seed_demo_data()
+    bootstrap_integration_site()
+
+
+def bootstrap_integration_site():
+    """Provision the server-to-server integration site from the environment.
+
+    Render's free plan has an ephemeral filesystem, so the demo database (and
+    the one-time integration key registered through the console UI) disappears
+    on every deploy or restart. This keeps the configured application usable by
+    recreating its registration from environment variables on each startup.
+    """
+    key = os.getenv("SESSIONLOCK_INTEGRATION_KEY", "").strip()
+    origin = os.getenv("SESSIONLOCK_INTEGRATION_ORIGIN", "").strip()
+    if not key.startswith("slw_") or not origin:
+        return
+
+    from app.models import ConnectedWebsite
+    from app.website_security import digest
+
+    name = (os.getenv("SESSIONLOCK_INTEGRATION_NAME", "Meridian Portal").strip() or "Meridian Portal")[:100]
+    hint = key[:12] + "…" + key[-4:]
+    db = SessionLocal()
+    try:
+        tenant = db.query(Tenant).filter(Tenant.slug == "demo-corp").first() or db.query(Tenant).first()
+        if tenant is None:
+            return
+        site = db.query(ConnectedWebsite).filter_by(key_digest=digest(key)).first()
+        if site is None:
+            site = db.query(ConnectedWebsite).filter_by(tenant_id=tenant.id, origin=origin).first()
+        if site is None:
+            site = ConnectedWebsite(id=str(uuid.uuid4()), tenant_id=tenant.id, name=name,
+                                    origin=origin, key_digest=digest(key), key_hint=hint,
+                                    sandbox=False)
+            db.add(site)
+        else:
+            site.tenant_id = tenant.id
+            site.name = name
+            site.origin = origin
+            site.key_digest = digest(key)
+            site.key_hint = hint
+            site.sandbox = False
+        db.commit()
+    except Exception as error:
+        db.rollback()
+        print(f"Integration site bootstrap skipped: {error}")
+    finally:
+        db.close()
 
 
 def migrate_connected_websites():

@@ -225,6 +225,12 @@ def log_audit(
         db.flush()
 
 
+@app.get("/health")
+async def health():
+    """Liveness probe for the hosting platform. Contains no secrets."""
+    return {"status": "ok", "service": "sessionlock-demo"}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request, user: User = Depends(get_current_user)):
     if user:

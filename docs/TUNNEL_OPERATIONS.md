@@ -1,83 +1,78 @@
-# Tunnel operations
+# Hosted deployment operations
 
-The hosted portal at `https://meridian-portal-hgnz.onrender.com/app` talks to the
-console running on this laptop through a Cloudflare quick tunnel. This note is
-the one-page runbook for that link.
-
-## How the link survives
+Both applications run on Render. There is no laptop tunnel in the request path.
 
 ```
-browser → Render (Meridian) → public feed (current address) → Cloudflare → laptop:8001
+browser → Render (Meridian) ──HTTPS/JSON──▶ Render (SessionLock console)
+                                              │
+                                              └─ risk API on 127.0.0.1:8000
 ```
 
-- The tunnel is supervised by `launchd` (one instance, restarts after sleep or
-  crash).
-- When the tunnel reconnects it gets a new address. The watchdog publishes that
-  address to a small **public** feed and the portal resolves it at runtime, so
-  **no redeploy is needed**.
-- The feed carries an address, never a credential.
+## Services
 
-## One-time install / reinstall
+| Service | URL | Repo |
+|---|---|---|
+| SessionLock console | <https://sessionlock-enterprise.onrender.com> | `shivairis/sessionlock-enterprise` |
+| Meridian portal | <https://meridian-portal-hgnz.onrender.com> | `shivairis/meridian-portal` |
 
-```bash
-cp scripts/com.sessionlock.meridian-tunnel.plist ~/Library/LaunchAgents/
-launchctl bootout   gui/$UID/com.sessionlock.meridian-tunnel 2>/dev/null
-launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.sessionlock.meridian-tunnel.plist
-launchctl print     gui/$UID/com.sessionlock.meridian-tunnel | grep -E "state|pid"
-```
+The SessionLock container runs two processes: the private risk API on
+`127.0.0.1:8000` and the console on `$PORT`. The console calls the risk API
+through `SESSIONLOCK_API_URL=http://127.0.0.1:8000`.
 
-`KeepAlive` is `true`, so stopping it by hand is temporary; boot it out to stop
-it for good.
+## Configuration
+
+Render environment variables are authoritative; the bundled `.env` file is a
+local-development fallback only.
+
+SessionLock service:
+
+| Key | Purpose |
+|---|---|
+| `SESSIONLOCK_API_KEY` | Credential shared by the console and the risk API |
+| `SESSIONLOCK_API_URL` | `http://127.0.0.1:8000` |
+| `SESSIONLOCK_INTEGRATION_KEY` | `slw_…` key Meridian sends |
+| `SESSIONLOCK_INTEGRATION_ORIGIN` | Meridian's public origin |
+| `SESSIONLOCK_INTEGRATION_NAME` | Display name for the registration |
+
+Meridian service:
+
+| Key | Purpose |
+|---|---|
+| `SESSIONLOCK_URL` | `https://sessionlock-enterprise.onrender.com` |
+| `SESSIONLOCK_KEY` | Same `slw_…` key as `SESSIONLOCK_INTEGRATION_KEY` |
+| `MERIDIAN_SECRET` | HMAC secret for portal cookies |
+
+Render's free plan has an ephemeral filesystem. On every restart or deploy the
+SessionLock database is recreated from the seeded demo data, and the
+integration registration is recreated from `SESSIONLOCK_INTEGRATION_*` on
+startup. That keeps sign-in working without a manual trip through `/websites`.
 
 ## Is everything healthy?
 
 ```bash
+curl -s https://sessionlock-enterprise.onrender.com/health | python3 -m json.tool
 curl -s https://meridian-portal-hgnz.onrender.com/healthz | python3 -m json.tool
+curl -s https://meridian-portal-hgnz.onrender.com/healthz/integration | python3 -m json.tool
 ```
 
 A healthy chain looks like:
 
 ```json
-{"status": "ok", "console": "ok", "console_source": "published-feed", ...}
+{"status": "ok", "console": "ok", "console_source": "platform-environment", ...}
 ```
 
-- `console: "unreachable"` or `"http-502"` → the laptop tunnel is down; the
-  watchdog replaces it within about a minute.
-- `console_source: "local-config"` → the feed could not be read; the portal fell
-  back to the address committed in the repository. Still functional, but the
-  address may be stale.
+- `console: "unreachable"` → the SessionLock service is asleep or failed to
+  start. Open its `/health` endpoint once to wake it.
+- `console_source: "platform-environment"` → Render variables are in use.
+- `console_source: "bundled-env-file"` → a local `.env` supplied the address.
 
-## During a viva
-
-1. Open the portal and sign in. The page shows a discreet **SL connected** mark.
-2. If sign-in reports “security service could not be reached”, wait ~60 seconds
-   and retry. That is the fail-closed message, not a loop.
-3. If it persists, check the watchdog:
+## Local development
 
 ```bash
-tail -20 /tmp/sessionlock-watchdog.log
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8001/login   # must be 200
+./start_demo.sh        # SessionLock API :8000 + console :8001
+cd ../meridian-portal
+MERIDIAN_ENV_FILE=.env python3 -m uvicorn app:app --port 8020
 ```
 
-4. Restart cleanly if needed:
-
-```bash
-launchctl kickstart -k gui/$UID/com.sessionlock.meridian-tunnel
-```
-
-## Files
-
-| Path | Purpose |
-|---|---|
-| `scripts/tunnel_watchdog.sh` | Single-instance supervisor: console, tunnel, feed publish |
-| `scripts/com.sessionlock.meridian-tunnel.plist` | launchd agent definition |
-| `/tmp/sessionlock-watchdog.log` | Watchdog log |
-| `/tmp/cloudflared-meridian.log` | Tunnel log |
-| `meridian-portal/console_endpoint.txt` | Last published address (in the portal repo) |
-
-## Why not a fixed address?
-
-A stable hostname needs a Cloudflare account with a named tunnel and a domain,
-or a paid plan from the tunnel provider. The feed removes the *cost* of a
-changing address (no redeploy, automatic recovery), which is what actually
-threatens a live demo. A fixed address remains the production option.
+Set `MERIDIAN_ENV_FILE_ONLY=1` locally if a platform variable in your shell
+should not override `.env`.

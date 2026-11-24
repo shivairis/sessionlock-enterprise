@@ -51,6 +51,8 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import httpx; httpx.get('http://localhost:${PORT:-8000}/health', timeout=5)"
 
-# Default command - run demo app console (has integration endpoints)
-WORKDIR /app/demo_app
-CMD python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips "*"
+# Default command - run the risk API and the demo console together. The console
+# uses the documented integration endpoints and calls the API over localhost.
+RUN chmod +x /app/deploy/start_render.sh
+WORKDIR /app
+CMD ["/app/deploy/start_render.sh"]
