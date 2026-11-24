@@ -38,7 +38,7 @@
     <script>
         // ========== GLOBAL STATE & UTILITIES ==========
         const SessionLock = {
-            apiBase: 'http://localhost:8000',
+            apiBase: window.location.origin,
             sessionId: null,
             user: null,
             riskScore: null,
