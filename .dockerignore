@@ -1,0 +1,15 @@
+.git
+.venv
+work
+outputs
+__pycache__
+**/__pycache__
+**/*.pyc
+**/.env
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/cookies.txt
+**/*.log
+.pytest_cache
+.coverage

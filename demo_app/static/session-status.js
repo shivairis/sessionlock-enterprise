@@ -91,7 +91,7 @@
         } catch (error) {
             result.textContent = error.name === 'NotAllowedError'
                 ? 'Passkey request cancelled or timed out. Retry or use your authenticator code.'
-                : error.name === 'SecurityError' ? 'Open the enrolled SessionLock domain in a secure browser to use this passkey.'
+                : error.name === 'SecurityError' ? 'Open the enrolled Session Enterprise domain in a secure browser to use this passkey.'
                 : error.message;
         } finally {
             busy = false;

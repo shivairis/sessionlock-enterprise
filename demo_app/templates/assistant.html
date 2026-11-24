@@ -2,14 +2,14 @@
 {% block head %}
 <link rel="stylesheet" href="{{ asset_url('assistant.css') }}">
 {% endblock %}
-{% block breadcrumb %}Ask SessionLock{% endblock %}
+{% block breadcrumb %}Ask Session Enterprise{% endblock %}
 {% block workspace %}
 <div class="ask-shell" data-assistant data-provider="{{ provider }}" data-model="{{ general_model or '' }}" data-session="{{ request.state.session.id }}" data-initial-mode="{{ initial_mode }}">
 
   <header class="ask-header">
     <div class="ask-header-copy">
       
-      <h1>Ask <em>SessionLock</em></h1>
+      <h1>Ask <em>Session Enterprise</em></h1>
       <p class="ask-lede">Ask a question, solve a problem, or investigate activity in your workspace.</p>
     </div>
     <div class="ask-header-meta">
@@ -28,7 +28,7 @@
       <article class="ask-turn ask-turn-bot ask-turn-intro" data-intro {% if initial_mode != 'workspace' %}hidden{% endif %}>
         <div class="ask-avatar" aria-hidden="true">⌁</div>
         <div class="ask-bubble">
-          <p class="ask-name">SessionLock <span>analyst</span></p>
+          <p class="ask-name">Session Enterprise <span>analyst</span></p>
           <p>Right now: <strong>{{ facts.active_sessions }} active session{{ '' if facts.active_sessions == 1 else 's' }}</strong>, <strong>{{ facts.elevated_sessions | length }} elevated</strong>, <strong>{{ facts.incidents.open }} open incident{{ '' if facts.incidents.open == 1 else 's' }}</strong> across <strong>{{ facts.connected_websites | length }} connected website{{ '' if facts.connected_websites | length == 1 else 's' }}</strong>.</p>
           <p class="ask-quiet">{{ facts.policy }}. Ask what changed, what raised risk, or what to investigate first.</p>
         </div>
@@ -36,7 +36,7 @@
 
       <article class="ask-turn ask-turn-bot ask-turn-intro" data-general-intro {% if initial_mode != 'general' %}hidden{% endif %}>
         <div class="ask-avatar" aria-hidden="true">⌁</div>
-        <div class="ask-bubble"><p class="ask-name">SessionLock <span>AI</span></p><h2>What are we figuring out?</h2><p>Say hi, ask something you’re curious about, or paste code you want help with.</p></div>
+        <div class="ask-bubble"><p class="ask-name">Session Enterprise <span>AI</span></p><h2>What are we figuring out?</h2><p>Say hi, ask something you’re curious about, or paste code you want help with.</p></div>
       </article>
     </div>
 

@@ -101,7 +101,7 @@ SECURITY_KB = {
             "Add continuous signals: network, device, behaviour and request cadence.",
             "Test the deny path as carefully as the happy path.",
         ],
-        "here": "SessionLock re-scores each request against the sign-in baseline, then applies a versioned policy for allow, step-up, pause or revoke.",
+        "here": "Session Enterprise re-scores each request against the sign-in baseline, then applies a versioned policy for allow, step-up, pause or revoke.",
     },
     "mfa": {
         "title": "Multi-factor authentication",
@@ -119,7 +119,7 @@ SECURITY_KB = {
             "Rate-limit attempts and alert on repeated failures.",
             "Rehearse account recovery so it cannot become the bypass.",
         ],
-        "here": "SessionLock records whether a session completed MFA, and policy can challenge unverified sessions before protected actions.",
+        "here": "Session Enterprise records whether a session completed MFA, and policy can challenge unverified sessions before protected actions.",
     },
     "passkeys": {
         "title": "Passkeys and WebAuthn",
@@ -137,7 +137,7 @@ SECURITY_KB = {
             "Offer passkeys first, password plus TOTP as a transition path.",
             "Design device-loss recovery before users need it.",
         ],
-        "here": "SessionLock supports passkey sign-in and passkey step-up; the credential is verified server-side and the session is still scored afterwards.",
+        "here": "Session Enterprise supports passkey sign-in and passkey step-up; the credential is verified server-side and the session is still scored afterwards.",
     },
     "passwords": {
         "title": "Password storage and handling",
@@ -155,7 +155,7 @@ SECURITY_KB = {
             "Rate-limit and log failures without logging the password.",
             "Offer MFA and passkeys so the password is not the only wall.",
         ],
-        "here": "SessionLock stores a salted hash, never a password, and the assistant is read-only — it cannot see credentials.",
+        "here": "Session Enterprise stores a salted hash, never a password, and the assistant is read-only — it cannot see credentials.",
     },
     "phishing": {
         "title": "Phishing and social engineering",
@@ -173,7 +173,7 @@ SECURITY_KB = {
             "Check the actual origin, not the display name or pixel-perfect logo.",
             "Run short, blameless exercises and publish what changed.",
         ],
-        "here": "SessionLock sees the sign-in that follows a phish: a new network, device or cadence can trigger step-up even after a valid password.",
+        "here": "Session Enterprise sees the sign-in that follows a phish: a new network, device or cadence can trigger step-up even after a valid password.",
     },
     "session_hijack": {
         "title": "Session hijacking and token theft",
@@ -191,7 +191,7 @@ SECURITY_KB = {
             "Require step-up before sensitive actions, not just at login.",
             "Give responders a one-click revoke and keep the evidence.",
         ],
-        "here": "A SessionLock session is scored continuously; an IP, device or behaviour change can challenge or pause it even with a valid cookie.",
+        "here": "A Session Enterprise session is scored continuously; an IP, device or behaviour change can challenge or pause it even with a valid cookie.",
     },
     "anomaly": {
         "title": "Anomaly detection and behavioural identity",
@@ -209,7 +209,7 @@ SECURITY_KB = {
             "Calibrate thresholds against real false-positive cost.",
             "Show users why a decision fired and how to recover.",
         ],
-        "here": "SessionLock can learn keystroke and pointer timing, then treats deviation as one contribution to the risk score — advisory, never the only input.",
+        "here": "Session Enterprise can learn keystroke and pointer timing, then treats deviation as one contribution to the risk score — advisory, never the only input.",
     },
     "risk_scoring": {
         "title": "Risk scoring and step-up thresholds",
@@ -227,7 +227,7 @@ SECURITY_KB = {
             "Log the score, the rule that fired and the contributing changes.",
             "Replay past decisions when policy changes.",
         ],
-        "here": "SessionLock combines network, device, cadence, behaviour and model probability, then a versioned policy maps the score to allow, step-up, pause or revoke.",
+        "here": "Session Enterprise combines network, device, cadence, behaviour and model probability, then a versioned policy maps the score to allow, step-up, pause or revoke.",
     },
     "tls": {
         "title": "TLS and encryption in transit",
@@ -263,7 +263,7 @@ SECURITY_KB = {
             "Add security headers and a Content Security Policy.",
             "Test with an automated scanner plus manual abuse cases.",
         ],
-        "here": "SessionLock uses server-side sessions, parameterized queries, escaped templates and per-tenant checks; the demo is not a substitute for a professional penetration test.",
+        "here": "Session Enterprise uses server-side sessions, parameterized queries, escaped templates and per-tenant checks; the demo is not a substitute for a professional penetration test.",
     },
     "access_control": {
         "title": "Authorization, RBAC and least privilege",
@@ -281,7 +281,7 @@ SECURITY_KB = {
             "Test horizontal and vertical privilege escalation explicitly.",
             "Review dormant accounts and revoke access promptly.",
         ],
-        "here": "SessionLock scopes records by tenant, guards routes by role, and keeps the assistant read-only for every role.",
+        "here": "Session Enterprise scopes records by tenant, guards routes by role, and keeps the assistant read-only for every role.",
     },
     "incident_response": {
         "title": "Incident response",
@@ -299,7 +299,7 @@ SECURITY_KB = {
             "Eradicate the cause and verify recovery with the same signals.",
             "Write a blameless review with dated, owned actions.",
         ],
-        "here": "SessionLock records policy decisions and session events with risk scores; an investigator can revoke sessions and trace what changed.",
+        "here": "Session Enterprise records policy decisions and session events with risk scores; an investigator can revoke sessions and trace what changed.",
     },
     "threat_model": {
         "title": "Threat modelling",
@@ -317,7 +317,7 @@ SECURITY_KB = {
             "Rank by impact and ease; choose a preventive or detective control.",
             "Turn the top threats into concrete abuse tests.",
         ],
-        "here": "The SessionLock threat model treats the browser, network, tenant boundary, policy store and audit trail as separate trust zones.",
+        "here": "The Session Enterprise threat model treats the browser, network, tenant boundary, policy store and audit trail as separate trust zones.",
     },
     "soc": {
         "title": "Detection engineering and the SOC",
@@ -335,7 +335,7 @@ SECURITY_KB = {
             "Route by severity with a clear escalation owner.",
             "Review and retire detections that do not change decisions.",
         ],
-        "here": "SessionLock's event stream is deliberately small: risk decisions, session changes and audit events, each with a reason and a score.",
+        "here": "Session Enterprise's event stream is deliberately small: risk decisions, session changes and audit events, each with a reason and a score.",
     },
     "oauth": {
         "title": "OAuth, OIDC and token handling",
@@ -353,7 +353,7 @@ SECURITY_KB = {
             "Store tokens server-side or in HttpOnly cookies where possible.",
             "Rotate signing keys and test provider outage recovery.",
         ],
-        "here": "SessionLock's own sign-in uses server-side sessions; passkeys cover the WebAuthn path, and the demo does not pretend to be a full IdP.",
+        "here": "Session Enterprise's own sign-in uses server-side sessions; passkeys cover the WebAuthn path, and the demo does not pretend to be a full IdP.",
     },
     "ransomware": {
         "title": "Ransomware and recovery",
@@ -371,7 +371,7 @@ SECURITY_KB = {
             "Remove standing admin rights and segment file shares.",
             "Rehearse communications and legal notification paths.",
         ],
-        "here": "SessionLock is a detection and response layer, not a backup product; pair it with tested, immutable backups.",
+        "here": "Session Enterprise is a detection and response layer, not a backup product; pair it with tested, immutable backups.",
     },
     "api": {
         "title": "API security",
@@ -389,7 +389,7 @@ SECURITY_KB = {
             "Set quotas, timeouts and idempotency for writes.",
             "Log denials and watch for enumeration patterns.",
         ],
-        "here": "SessionLock's API routes are tenant-scoped and role-guarded; the assistant chat endpoint is rate-limited and read-only.",
+        "here": "Session Enterprise's API routes are tenant-scoped and role-guarded; the assistant chat endpoint is rate-limited and read-only.",
     },
     "secrets": {
         "title": "Secrets management",
@@ -425,7 +425,7 @@ SECURITY_KB = {
             "Number-match push prompts and allow one active challenge at a time.",
             "Alert on distributed low-and-slow patterns, not only volume.",
         ],
-        "here": "SessionLock scores network and ASN changes, request cadence and failed attempts, so a valid password from a new context still gets challenged.",
+        "here": "Session Enterprise scores network and ASN changes, request cadence and failed attempts, so a valid password from a new context still gets challenged.",
     },
     "logging": {
         "title": "Audit logging and tamper evidence",
@@ -443,7 +443,7 @@ SECURITY_KB = {
             "Export to append-only storage with independent access control.",
             "Test that a deleted record is detectable.",
         ],
-        "here": "SessionLock's audit entries include the rule, score, signals and a previous-entry hash, and the console exposes them read-only by role.",
+        "here": "Session Enterprise's audit entries include the rule, score, signals and a previous-entry hash, and the console exposes them read-only by role.",
     },
     "vuln_mgmt": {
         "title": "Vulnerability management",
@@ -461,7 +461,7 @@ SECURITY_KB = {
             "Set remediation windows by severity and track exceptions.",
             "Retest and record evidence for auditors.",
         ],
-        "here": "SessionLock's evaluation is transparent about synthetic training data; a production deployment needs dependency scanning, penetration testing and an SBOM.",
+        "here": "Session Enterprise's evaluation is transparent about synthetic training data; a production deployment needs dependency scanning, penetration testing and an SBOM.",
     },
     "encryption": {
         "title": "Encryption at rest",
@@ -497,7 +497,7 @@ SECURITY_KB = {
             "Document lawful basis and user-facing notice.",
             "Restrict and audit access to investigation data.",
         ],
-        "here": "SessionLock stores session metadata and timing features, not keystroke content, and the assistant reads only workspace records.",
+        "here": "Session Enterprise stores session metadata and timing features, not keystroke content, and the assistant reads only workspace records.",
     },
     "supply_chain": {
         "title": "Supply-chain risk",
@@ -515,7 +515,7 @@ SECURITY_KB = {
             "Use least-privilege tokens for CI and package registries.",
             "Have an exit plan for critical vendors.",
         ],
-        "here": "SessionLock's Python dependencies are pinned; a production build should add SBOM generation and signed release artifacts.",
+        "here": "Session Enterprise's Python dependencies are pinned; a production build should add SBOM generation and signed release artifacts.",
     },
 }
 
@@ -880,7 +880,7 @@ def _security_answer(key: str) -> str:
         f"**{entry['title']}**\n\n{entry['summary']}\n\n"
         f"**What matters**\n\n{points}\n\n"
         f"**How I’d approach it**\n\n{steps}\n\n"
-        f"**In SessionLock:** {entry['here']}"
+        f"**In Session Enterprise:** {entry['here']}"
     )
 
 
@@ -951,7 +951,7 @@ def _security_applies(question: str, workspace_topic: str | None) -> bool:
     return bool(GENERAL_QUESTION.search(question))
 
 
-GENERAL_PROMPT = """You are SessionLock AI. Answer questions and help users write, debug, and review code.
+GENERAL_PROMPT = """You are Session Enterprise AI. Answer questions and help users write, debug, and review code.
 Respond naturally to greetings, small talk, and everyday questions. Continue the conversation using prior messages.
 Draft requested code and patches directly in your reply. Use the snippets and filenames the user supplies.
 A patch draft is a text answer. When asked for a diff, write a fenced diff with the old and new lines.

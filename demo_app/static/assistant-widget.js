@@ -283,7 +283,7 @@
             }
             if (!answer) {
                 ensureBubble();
-                botBody.textContent = 'The analyst returned an empty answer. Ask again, or open the full Ask SessionLock page.';
+                botBody.textContent = 'The analyst returned an empty answer. Ask again, or open the full Ask Session Enterprise page.';
             }
             history.push({role: 'assistant', content: answer});
             history = history.slice(-MAX_TURNS);

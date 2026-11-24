@@ -25,7 +25,7 @@ PROFILE = {"challenge": .32, "restrict": .55, "revoke": .75, "score_revoke": .95
 
 def scope_names(db, user):
     websites = db.query(ConnectedWebsite).filter_by(tenant_id=user.tenant_id).order_by(ConnectedWebsite.name).all()
-    return {"workspace": "SessionLock workspace", "connected": "Connected websites default",
+    return {"workspace": "Session Enterprise workspace", "connected": "Connected websites default",
             **{site.id: site.name for site in websites}}
 
 

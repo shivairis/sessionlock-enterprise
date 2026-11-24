@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Verify your session · SessionLock{% endblock %}
+{% block title %}Verify your session · Session Enterprise{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset_url('security-review.css') }}">{% endblock %}
 {% block content %}
 <main class="enrollment-page review-auth">
-<a href="/login" class="product-brand"><img class="brand-mark" src="{{ asset_url('brand.svg') }}" alt="">SessionLock</a>
+<a href="/login" class="product-brand"><img class="brand-mark" src="{{ asset_url('brand.svg') }}" alt="">Session Enterprise</a>
 <section class="enrollment-card">
   <h1>{{ 'Session paused' if session_state in ['paused','held'] else 'Verify your session' }}</h1>
   {% if session_state == 'held' %}

@@ -17,8 +17,7 @@ from app.security import claim_totp,create_session_token,create_device_fingerpri
 from app.main import get_current_user,log_audit,templates
 
 router=APIRouter()
-RP_ID=os.getenv('WEBAUTHN_RP_ID','localhost')
-ORIGIN=os.getenv('WEBAUTHN_ORIGIN','http://localhost:8001').rstrip('/')
+from app.public_origin import ORIGIN, RP_ID
 templates.env.globals['passkey_origin']=ORIGIN
 
 def check_origin(request):
@@ -96,7 +95,7 @@ async def register_options(request:Request,user:User=Depends(get_current_user),d
     if not 1<=len(name)<=100:raise HTTPException(400,'Use a passkey name of 1–100 characters')
     credentials=db.query(PasskeyCredential).filter(PasskeyCredential.user_id==user.id,PasskeyCredential.rp_id==RP_ID).all()
     if len(credentials)>=10:raise HTTPException(400,'Remove an unused passkey before adding another')
-    options=generate_registration_options(rp_id=RP_ID,rp_name='SessionLock',user_id=user.id.encode(),user_name=user.email,user_display_name=user.full_name,
+    options=generate_registration_options(rp_id=RP_ID,rp_name='Session Enterprise',user_id=user.id.encode(),user_name=user.email,user_display_name=user.full_name,
         authenticator_selection=AuthenticatorSelectionCriteria(resident_key=ResidentKeyRequirement.REQUIRED,require_resident_key=True,user_verification=UserVerificationRequirement.REQUIRED),
         exclude_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(key.credential_id)) for key in credentials])
     return issue(db,options,'register',user,request.state.session,name)
@@ -127,7 +126,7 @@ async def authenticate_options(request:Request,db:Session=Depends(get_db)):
     user=db.query(User).filter(func.lower(User.email)==email).first()
     credentials=db.query(PasskeyCredential).filter(PasskeyCredential.user_id==user.id,PasskeyCredential.rp_id==RP_ID).all() if user and user.is_active and user.tenant.is_active else []
     if not credentials:
-        return JSONResponse({'detail':'No SessionLock passkey is available for this account. Sign in with password and authenticator, then add a passkey.', 'code':'passkey_setup_required'},status_code=409)
+        return JSONResponse({'detail':'No Session Enterprise passkey is available for this account. Sign in with password and authenticator, then add a passkey.', 'code':'passkey_setup_required'},status_code=409)
     options=generate_authentication_options(rp_id=RP_ID,user_verification=UserVerificationRequirement.REQUIRED,
         allow_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(key.credential_id)) for key in credentials])
     return issue(db,options,'authenticate',user=user)
@@ -139,7 +138,7 @@ async def authenticate_verify(request:Request,db:Session=Depends(get_db)):
     try:credential_id=bytes_to_base64url(base64url_to_bytes(body.get('id','')))
     except Exception:raise HTTPException(400,'Invalid passkey credential')
     key=db.query(PasskeyCredential).filter(PasskeyCredential.credential_id==credential_id,PasskeyCredential.rp_id==RP_ID,PasskeyCredential.user_id==expected_user).first()
-    if not key:raise HTTPException(401,'This passkey is not registered for the selected SessionLock account. Use password and authenticator, then add your passkey.')
+    if not key:raise HTTPException(401,'This passkey is not registered for the selected Session Enterprise account. Use password and authenticator, then add your passkey.')
     user=db.query(User).filter(User.id==key.user_id,User.tenant_id==key.tenant_id).first()
     if not user or not user.is_active or not user.tenant.is_active:raise HTTPException(401,'Passkey sign-in could not be verified')
     try:

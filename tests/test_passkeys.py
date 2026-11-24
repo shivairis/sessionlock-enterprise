@@ -14,17 +14,18 @@ from app.models import User,PasskeyCredential,PasskeyChallenge,Session
 ORIGIN='http://localhost:8001'
 
 class Authenticator:
-    def __init__(self):
+    def __init__(self, rp_id='localhost'):
         self.key=ec.generate_private_key(ec.SECP256R1());self.id=secrets.token_bytes(32)
+        self.rp_id = rp_id
     def client(self,challenge,kind,origin=ORIGIN):return json.dumps({'type':kind,'challenge':challenge,'origin':origin,'crossOrigin':False},separators=(',',':')).encode()
     def register(self,options,origin=ORIGIN,uv=True):
         public=self.key.public_key().public_numbers()
         cose=cbor2.dumps({1:2,3:-7,-1:1,-2:public.x.to_bytes(32,'big'),-3:public.y.to_bytes(32,'big')})
-        auth=hashlib.sha256(b'localhost').digest()+bytes([0x45 if uv else 0x41])+bytes(4)+bytes(16)+len(self.id).to_bytes(2,'big')+self.id+cose
+        auth=hashlib.sha256(self.rp_id.encode()).digest()+bytes([0x45 if uv else 0x41])+bytes(4)+bytes(16)+len(self.id).to_bytes(2,'big')+self.id+cose
         return {'id':b64(self.id),'rawId':b64(self.id),'type':'public-key','response':{'clientDataJSON':b64(self.client(options['challenge'],'webauthn.create',origin)),'attestationObject':b64(cbor2.dumps({'fmt':'none','attStmt':{},'authData':auth})),'transports':['internal']},'clientExtensionResults':{}}
     def authenticate(self,options,user_id,count=1,origin=ORIGIN,uv=True):
         client=self.client(options['challenge'],'webauthn.get',origin)
-        auth=hashlib.sha256(b'localhost').digest()+bytes([5 if uv else 1])+count.to_bytes(4,'big')
+        auth=hashlib.sha256(self.rp_id.encode()).digest()+bytes([5 if uv else 1])+count.to_bytes(4,'big')
         signature=self.key.sign(auth+hashlib.sha256(client).digest(),ec.ECDSA(hashes.SHA256()))
         return {'id':b64(self.id),'rawId':b64(self.id),'type':'public-key','response':{'clientDataJSON':b64(client),'authenticatorData':b64(auth),'signature':b64(signature),'userHandle':b64(user_id.encode())},'clientExtensionResults':{}}
 

@@ -33,6 +33,9 @@ async def test_website_api_enforces_scoped_sessions_and_rotates_recovery(demo_cl
     site, key = await register(client, "Employee portal", "https://portal.example.test")
     other, other_key = await register(client, "Payroll", "https://payroll.example.test")
     auth = headers(key, uuid4().hex)
+    assert (await client.get(API + "health")).status_code == 401
+    healthy = await client.get(API + "health", headers={"Authorization": "Bearer " + key})
+    assert healthy.status_code == 200 and healthy.json()["origin"] == "https://portal.example.test"
     with factory() as db:
         assert db.get(ConnectedWebsite, site).key_digest == digest(key)
     assert (await client.post(API + "baseline", json=BASELINE)).status_code == 401

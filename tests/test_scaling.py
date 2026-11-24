@@ -1,6 +1,8 @@
 """Tests for horizontal scaling utilities."""
 
+import os
 import pytest
+from redis.exceptions import ConnectionError, TimeoutError
 from sessionlock.scaling import (
     ScalingConfig,
     RedisSessionCache,
@@ -11,7 +13,7 @@ from sessionlock.scaling import (
 @pytest.fixture
 def scaling_config():
     return ScalingConfig(
-        redis_url="redis://localhost:6379/0",
+        redis_url=os.getenv("SESSIONLOCK_TEST_REDIS_URL", "redis://localhost:6379/0"),
         num_workers=2,
     )
 
@@ -23,7 +25,7 @@ async def test_redis_cache_connect(scaling_config):
     try:
         await cache.connect()
         assert cache.redis is not None
-    except Exception:
+    except (ConnectionError, TimeoutError):
         pytest.skip("Redis not available")
     finally:
         await cache.close()
@@ -51,7 +53,7 @@ async def test_redis_cache_session_operations(scaling_config):
         await cache.delete_session(session_id)
         retrieved = await cache.get_session(session_id)
         assert retrieved is None
-    except Exception:
+    except (ConnectionError, TimeoutError):
         pytest.skip("Redis not available")
     finally:
         await cache.close()
@@ -78,7 +80,7 @@ async def test_redis_cache_rate_limiting(scaling_config):
         # Get count
         current = await cache.get_rate_limit(key)
         assert current == 3
-    except Exception:
+    except (ConnectionError, TimeoutError):
         pytest.skip("Redis not available")
     finally:
         await cache.close()
@@ -112,7 +114,7 @@ async def test_distributed_lock(scaling_config):
         assert acquired3 is True
         
         await lock.release()
-    except Exception:
+    except (ConnectionError, TimeoutError):
         pytest.skip("Redis not available")
     finally:
         await cache.close()

@@ -31,6 +31,8 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "static")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 from app.assets import asset_url
 templates.env.globals["asset_url"] = asset_url
+templates.env.globals["deployment_label"] = "RENDER" if os.getenv("RENDER") == "true" else "LOCAL"
+templates.env.globals["deployment_name"] = "Hosted" if os.getenv("RENDER") == "true" else "Local"
 from zoneinfo import available_timezones
 templates.env.globals["timezones"] = ["Asia/Kolkata", *sorted(available_timezones() - {"Asia/Kolkata"})]
 
@@ -62,7 +64,7 @@ async def lifespan(app: FastAPI):
     await sessionlock_client.close()
 
 
-app = FastAPI(title="SessionLock Demo", lifespan=lifespan)
+app = FastAPI(title="Session Enterprise", lifespan=lifespan)
 
 if os.path.exists(STATIC_DIR):
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -228,7 +230,10 @@ def log_audit(
 @app.get("/health")
 async def health():
     """Liveness probe for the hosting platform. Contains no secrets."""
-    return {"status": "ok", "service": "sessionlock-demo"}
+    from app.public_origin import ORIGIN, RP_ID
+    return {"status": "ok", "service": "sessionlock-demo",
+            "commit": os.getenv("RENDER_GIT_COMMIT", "local")[:7],
+            "public_origin": ORIGIN, "passkey_rp_id": RP_ID}
 
 
 @app.get("/", response_class=HTMLResponse)

@@ -123,7 +123,7 @@ def register(request: Request, name: str = Form(min_length=1, max_length=100),
 def create_practice(user=Depends(admin), db: Session = Depends(get_db)):
     site = db.query(ConnectedWebsite).filter_by(tenant_id=user.tenant_id, origin=PRACTICE_ORIGIN).first()
     if not site:
-        site = ConnectedWebsite(id=str(uuid4()), tenant_id=user.tenant_id, name="SessionLock Practice Portal",
+        site = ConnectedWebsite(id=str(uuid4()), tenant_id=user.tenant_id, name="Session Enterprise Practice Portal",
                                 origin=PRACTICE_ORIGIN, sandbox=True)
         db.add(site)
         record_site(db, site, user, "website_practice_created")
@@ -330,6 +330,12 @@ def authorized_site(request: Request, credentials: HTTPAuthorizationCredentials 
 
 def reference(x_session_reference: str = Header(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9._~-]+$")):
     return x_session_reference
+
+
+@router.get("/api/integrations/v1/health", tags=["Website integrations"])
+def integration_health(site=Depends(authorized_site)):
+    """Authenticate the connection without creating a session or audit event."""
+    return {"status": "ok", "origin": site.origin}
 
 
 @router.post("/api/integrations/v1/baseline", status_code=201, tags=["Website integrations"])

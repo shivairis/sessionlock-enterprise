@@ -77,7 +77,7 @@ def test_logging_setup():
 def test_tracing_setup():
     """Test tracing setup."""
     # Should not raise even without collector
-    tracer = setup_tracing("test_service", "http://localhost:4317")
+    tracer = setup_tracing("test_service", jaeger_endpoint=None)
     assert tracer is not None
     
     tracer2 = get_tracer("test_module")

@@ -115,7 +115,7 @@
         if (role === 'bot' && opts.name !== false) {
             const name = document.createElement('p');
             name.className = 'ask-name';
-            name.innerHTML = mode === 'general' ? 'SessionLock <span>AI</span>' : 'SessionLock <span>analyst</span>';
+            name.innerHTML = mode === 'general' ? 'Session Enterprise <span>AI</span>' : 'Session Enterprise <span>analyst</span>';
             bubble.append(name);
         }
         const body = document.createElement('div');

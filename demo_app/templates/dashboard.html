@@ -11,7 +11,7 @@
       <div class="overview-command-actions">
         {% if elevated_access and session_state=='active' %}<a class="overview-action" href="/inspection">Inspect this session <span aria-hidden="true">↗</span></a>{% endif %}
         {% if user.role==Role.ADMIN and session_state=='active' %}<a class="overview-text-action" href="/policies">Edit policy</a>{% endif %}
-        {% if user.role in [Role.ADMIN,Role.ANALYST,Role.OPERATOR,Role.AUDITOR] and session_state == 'active' %}<a class="console-ai-link" href="/assistant"><span aria-hidden="true">✷</span> Ask SessionLock AI</a>{% endif %}
+        {% if user.role in [Role.ADMIN,Role.ANALYST,Role.OPERATOR,Role.AUDITOR] and session_state == 'active' %}<a class="console-ai-link" href="/assistant"><span aria-hidden="true">✷</span> Ask Session Enterprise AI</a>{% endif %}
       </div>
       <p class="overview-now" data-overview-now aria-hidden="true"><i></i><span>Reading the room…</span></p>
       <div class="overview-signal-strip" aria-hidden="true">

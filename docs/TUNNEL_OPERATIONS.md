@@ -33,6 +33,8 @@ SessionLock service:
 | `SESSIONLOCK_INTEGRATION_KEY` | `slw_…` key Meridian sends |
 | `SESSIONLOCK_INTEGRATION_ORIGIN` | Meridian's public origin |
 | `SESSIONLOCK_INTEGRATION_NAME` | Display name for the registration |
+| `SESSIONLOCK_PUBLIC_ORIGIN` | Optional custom console HTTPS origin; defaults to `RENDER_EXTERNAL_URL` |
+| `WEBAUTHN_ORIGIN`, `WEBAUTHN_RP_ID` | Optional overrides; must agree with the public origin. Render derives both automatically. |
 
 Meridian service:
 
@@ -41,6 +43,7 @@ Meridian service:
 | `SESSIONLOCK_URL` | `https://sessionlock-enterprise.onrender.com` |
 | `SESSIONLOCK_KEY` | Same `slw_…` key as `SESSIONLOCK_INTEGRATION_KEY` |
 | `MERIDIAN_SECRET` | HMAC secret for portal cookies |
+| `MERIDIAN_TOTP_SECRET` | Enrolled Base32 authenticator secret for this synthetic demonstration workspace; recovery fails closed without it |
 
 Render's free plan has an ephemeral filesystem. On every restart or deploy the
 SessionLock database is recreated from the seeded demo data, and the
@@ -65,6 +68,16 @@ A healthy chain looks like:
   start. Open its `/health` endpoint once to wake it.
 - `console_source: "platform-environment"` → Render variables are in use.
 - `console_source: "bundled-env-file"` → a local `.env` supplied the address.
+
+`/healthz` now authenticates against `/api/integrations/v1/health`; a reachable
+login page alone does not prove the integration key works. The console's
+`/health` includes its public origin, WebAuthn RP ID and deployed commit.
+Passkeys registered on localhost cannot authenticate the Render domain: enroll
+a separate passkey while signed in on Render. Keep real deployments on durable
+storage: an ephemeral database loses newly enrolled credentials on redeploy.
+
+The old `connect_render.sh` and `tunnel_watchdog.sh` entry points are retired.
+They never start tunnels, publish feeds, edit `.env`, or push credentials.
 
 ## Local development
 

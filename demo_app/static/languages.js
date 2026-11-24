@@ -25,7 +25,7 @@
         ['Audit trail', 'ऑडिट रिकॉर्ड', 'Registro de auditoría', 'Journal d’audit', 'Prüfprotokoll'],
         ['Identity & access', 'पहचान और पहुँच', 'Identidad y acceso', 'Identité et accès', 'Identität und Zugriff'],
         ['Enforcement lab', 'प्रवर्तन प्रयोगशाला', 'Laboratorio de controles', 'Laboratoire de contrôle', 'Kontrolllabor'],
-        ['Ask SessionLock', 'SessionLock से पूछें', 'Pregunta a SessionLock', 'Demandez à SessionLock', 'SessionLock fragen'],
+        ['Ask Session Enterprise', 'Session Enterprise से पूछें', 'Pregunta a Session Enterprise', 'Demandez à Session Enterprise', 'Session Enterprise fragen'],
         ['AI intelligence', 'एआई विश्लेषण', 'Análisis de IA', 'Analyse IA', 'KI-Analyse'],
         ['Incident cases', 'घटना मामले', 'Casos de incidentes', 'Dossiers d’incidents', 'Vorfallsakten'],
         ['Behavioral identity', 'व्यवहारिक पहचान', 'Identidad conductual', 'Identité comportementale', 'Verhaltensidentität'],

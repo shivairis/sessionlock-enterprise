@@ -43,7 +43,7 @@
 <details class="panel website-setup website-guide">
   <summary><strong>Integration guide</strong><span class="subtle-badge">server-to-server</span></summary>
   <div class="studio-form">
-    <p>Call SessionLock from your server over a trusted connection. Build the signal payload from the accepted client IP, a stable device identifier, and any available request or behavior metrics.</p>
+    <p>Call Session Enterprise from your server over a trusted connection. Build the signal payload from the accepted client IP, a stable device identifier, and any available request or behavior metrics.</p>
     <div class="website-endpoints"><code>POST /api/integrations/v1/baseline</code><span>After authenticated sign-in</span><code>POST /api/integrations/v1/check</code><span>Before protected content or actions</span><code>POST /api/integrations/v1/recover</code><span>After verified step-up, with a fresh session reference</span></div>
     <pre><code>Authorization: Bearer &lt;website integration key&gt;
 X-Session-Reference: &lt;opaque server-generated session ID&gt;

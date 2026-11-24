@@ -1,4 +1,4 @@
-"""Ask SessionLock: page, streaming chat, grounding and guards."""
+"""Ask Session Enterprise: page, streaming chat, grounding and guards."""
 import json
 
 import pytest
@@ -59,7 +59,7 @@ async def test_assistant_page_renders_with_suggestions(demo_client):
     await login(client, factory, "admin")
     response = await client.get("/assistant")
     assert response.status_code == 200
-    assert "Ask <em>SessionLock</em>" in response.text
+    assert "Ask <em>Session Enterprise</em>" in response.text
     assert "data-assistant" in response.text
     assert "What’s risky right now?" in response.text
     assert "local analyst" in response.text
@@ -143,8 +143,8 @@ async def test_general_chat_does_not_read_workspace_snapshot(demo_client, monkey
     response = await client.post("/api/assistant/chat", json={"mode": "general", "message": "Add type hints",
                                  "history": [{"role": "user", "content": "Write Python code"}]})
     assert _deltas(response.text) == "A model-generated answer"
-    response = await client.post("/api/assistant/chat", json={"mode": "general", "message": "Decode base64 U2Vzc2lvbkxvY2s="})
-    assert "SessionLock" in _deltas(response.text)
+    response = await client.post("/api/assistant/chat", json={"mode": "general", "message": "Decode base64 SGVsbG8="})
+    assert "Hello" in _deltas(response.text)
     patch = await client.post("/api/assistant/chat", json={"mode": "general", "message":
                               "diff calc.py\n    return a - b\n=== AFTER ===\n    return a + b"})
     assert "--- a/calc.py\n+++ b/calc.py" in _deltas(patch.text)

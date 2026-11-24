@@ -205,7 +205,7 @@ def inspect_scenario(request: Request, scenario: str = Form(...), user=Depends(r
           "user_agent_changed": scenario == "user_agent", "device_changed": False,
           "sample_source": "inspection_demo", "scenario": SCENARIOS[scenario][0],
           "browser_context": {"baseline": previous_browser,
-                              "observed": "SessionLock demo browser override" if scenario == "user_agent" else previous_browser}}
+                              "observed": "Session Enterprise demo browser override" if scenario == "user_agent" else previous_browser}}
     decision = evaluate_context(user, ml)
     transition_session(db, user, session, decision, ml, record_allow=True)
     if session.status == "revoked":
