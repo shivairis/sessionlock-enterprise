@@ -3,21 +3,21 @@ import uuid
 from datetime import datetime, timedelta
 from contextlib import contextmanager
 from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
 from app.models import Base, User, Tenant, Session as UserSession, Role
 
-from pathlib import Path
-DATABASE_URL = os.getenv("DEMO_DB_URL", "sqlite:///" + str(Path(__file__).resolve().parents[1] / "demo.db"))
+from app.deployment import database_url
 
-url = make_url(DATABASE_URL)
+url = database_url()
+DATABASE_URL = url.render_as_string(hide_password=False)
 is_sqlite = url.get_backend_name() == "sqlite"
 engine = create_engine(
     url,
     connect_args={"check_same_thread": False} if is_sqlite else {},
     poolclass=StaticPool if is_sqlite and url.database in {None, "", ":memory:"} else None,
+    pool_pre_ping=not is_sqlite,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -51,12 +51,18 @@ def bootstrap_integration_site():
     hint = key[:12] + "…" + key[-4:]
     db = SessionLocal()
     try:
-        tenant = db.query(Tenant).filter(Tenant.slug == "demo-corp").first() or db.query(Tenant).first()
+        site = db.query(ConnectedWebsite).filter_by(key_digest=digest(key)).first()
+        if site is not None:
+            # An existing key may belong to a user-created workspace. Startup
+            # must not move that website (and its sessions) into the demo tenant.
+            if site.origin != origin:
+                raise ValueError("Configured integration origin differs from the registered website")
+            return
+        slug = os.getenv("SESSIONLOCK_INTEGRATION_TENANT", "demo-corp").strip()
+        tenant = db.query(Tenant).filter(Tenant.slug == slug).first()
         if tenant is None:
             return
-        site = db.query(ConnectedWebsite).filter_by(key_digest=digest(key)).first()
-        if site is None:
-            site = db.query(ConnectedWebsite).filter_by(tenant_id=tenant.id, origin=origin).first()
+        site = db.query(ConnectedWebsite).filter_by(tenant_id=tenant.id, origin=origin).first()
         if site is None:
             site = ConnectedWebsite(id=str(uuid.uuid4()), tenant_id=tenant.id, name=name,
                                     origin=origin, key_digest=digest(key), key_hint=hint,

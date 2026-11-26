@@ -126,7 +126,7 @@ async def authenticate_options(request:Request,db:Session=Depends(get_db)):
     user=db.query(User).filter(func.lower(User.email)==email).first()
     credentials=db.query(PasskeyCredential).filter(PasskeyCredential.user_id==user.id,PasskeyCredential.rp_id==RP_ID).all() if user and user.is_active and user.tenant.is_active else []
     if not credentials:
-        return JSONResponse({'detail':'No Session Enterprise passkey is available for this account. Sign in with password and authenticator, then add a passkey.', 'code':'passkey_setup_required'},status_code=409)
+        return JSONResponse({'detail':'No Session Enterprise passkey is registered for this account on this deployment. Passkeys registered on localhost or another domain cannot be used here. Sign in with password and authenticator to manage this deployment’s passkeys.', 'code':'passkey_setup_required'},status_code=409)
     options=generate_authentication_options(rp_id=RP_ID,user_verification=UserVerificationRequirement.REQUIRED,
         allow_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(key.credential_id)) for key in credentials])
     return issue(db,options,'authenticate',user=user)

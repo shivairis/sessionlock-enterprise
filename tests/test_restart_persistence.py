@@ -32,6 +32,8 @@ def test_connected_enforcement_survives_real_server_restart(tmp_path, monkeypatc
         reservation.bind(("127.0.0.1", 0))
         port = reservation.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
+    passkey_origin = f"http://localhost:{port}"
+    environment.update(WEBAUTHN_ORIGIN=passkey_origin, WEBAUTHN_RP_ID="localhost")
     process = None
     log = (tmp_path / "server.log").open("w")
 
@@ -69,6 +71,20 @@ def test_connected_enforcement_survives_real_server_restart(tmp_path, monkeypatc
         with sqlite3.connect(database) as db:
             sealed = db.execute("SELECT totp_secret FROM users WHERE email='admin@demo.com'").fetchone()[0]
         code = pyotp.TOTP(open_authenticator(sealed)).now()
+        from tests.test_passkeys import Authenticator
+
+        authenticator = Authenticator()
+        with sqlite3.connect(database) as db:
+            user_id = db.execute("SELECT id FROM users WHERE email='admin@demo.com'").fetchone()[0]
+        with httpx.Client(base_url=passkey_origin, timeout=5, trust_env=False) as passkey_client:
+            assert passkey_client.post('/login', data={'email': 'admin@demo.com', 'password': 'admin123',
+                                                       'totp_code': code}).status_code == 302
+            options = passkey_client.post('/api/passkeys/register/options',
+                                          json={'code': code, 'name': 'Restart verification'})
+            assert options.status_code == 200, options.text
+            assert passkey_client.post('/api/passkeys/register/verify', json=authenticator.register(
+                options.json(), origin=passkey_origin)).status_code == 200
+            passkey_client.get('/logout')
         with httpx.Client(base_url=origin, timeout=5) as client:
             assert client.post("/login", data={"email": "admin@demo.com", "password": "admin123",
                                                "totp_code": code}).status_code == 302
@@ -94,6 +110,17 @@ def test_connected_enforcement_survives_real_server_restart(tmp_path, monkeypatc
             successor = {**headers, "X-Session-Reference": replacement}
             assert client.post(api + "check", headers=successor, json=changed).status_code == 200
             assert "VALID" in client.get("/audit").text
+        with httpx.Client(base_url=passkey_origin, timeout=5, trust_env=False) as passkey_client:
+            options = passkey_client.post('/api/passkeys/authenticate/options', json={'email': 'admin@demo.com'})
+            assert options.status_code == 200, options.text
+            verified = passkey_client.post('/api/passkeys/authenticate/verify', json=authenticator.authenticate(
+                options.json(), user_id, origin=passkey_origin))
+            assert verified.status_code == 200, verified.text
+            assert passkey_client.get('/dashboard').status_code == 200
+            passkey_client.get('/logout')
+            fresh_code = pyotp.TOTP(open_authenticator(sealed)).now()
+            assert passkey_client.post('/login', data={'email': 'admin@demo.com', 'password': 'admin123',
+                                                       'totp_code': fresh_code}).status_code == 302
         with sqlite3.connect(database) as db:
             assert db.execute("PRAGMA quick_check").fetchone()[0] == "ok"
     finally:

@@ -11,6 +11,7 @@
       <a class="product-brand signin-brand" href="/login" aria-label="Session Enterprise"><img class="brand-mark" src="{{ asset_url('brand.svg') }}" alt="">Session Enterprise</a>
       <h1 id="signin-heading">Ready to get in?</h1>
       <p class="signin-intro">Pick how you’d like to sign in.</p>
+      {% if temporary_account_storage %}<div class="auth-notice" role="status">This deployment stores accounts on its local filesystem. Accounts and registered passkeys can be lost when the hosting service restarts. Ask your administrator to configure persistent account storage.</div>{% endif %}
       <fieldset class="signin-method" hidden>
         <legend class="signin-sr">Sign-in method</legend>
         <button type="button" aria-pressed="true" data-signin-mode="password">Password <small>+ code</small></button>

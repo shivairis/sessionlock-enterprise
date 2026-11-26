@@ -33,6 +33,9 @@ from app.assets import asset_url
 templates.env.globals["asset_url"] = asset_url
 templates.env.globals["deployment_label"] = "RENDER" if os.getenv("RENDER") == "true" else "LOCAL"
 templates.env.globals["deployment_name"] = "Hosted" if os.getenv("RENDER") == "true" else "Local"
+from app.deployment import storage_status
+from app.database import url as account_database_url
+templates.env.globals["temporary_account_storage"] = storage_status(account_database_url)["hosted_local_file"]
 from zoneinfo import available_timezones
 templates.env.globals["timezones"] = ["Asia/Kolkata", *sorted(available_timezones() - {"Asia/Kolkata"})]
 
@@ -233,7 +236,8 @@ async def health():
     from app.public_origin import ORIGIN, RP_ID
     return {"status": "ok", "service": "sessionlock-demo",
             "commit": os.getenv("RENDER_GIT_COMMIT", "local")[:7],
-            "public_origin": ORIGIN, "passkey_rp_id": RP_ID}
+            "public_origin": ORIGIN, "passkey_rp_id": RP_ID,
+            "account_storage": storage_status(account_database_url)}
 
 
 @app.get("/", response_class=HTMLResponse)

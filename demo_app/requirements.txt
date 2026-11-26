@@ -16,3 +16,4 @@ python-dotenv>=1.0
 webauthn==2.8.0
 
 maxminddb>=2.6,<4
+psycopg2-binary>=2.9,<3
